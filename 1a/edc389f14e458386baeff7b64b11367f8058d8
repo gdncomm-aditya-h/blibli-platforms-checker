@@ -1,0 +1,29 @@
+examples/sample-run/results.json
+  s_983ae7cc384e76::t_2449c18e8cb15e 1-349
+examples/sample-run/report/index.html
+  s_983ae7cc384e76::t_2449c18e8cb15e 1-121
+examples/sample-run/report.md
+  s_983ae7cc384e76::t_2449c18e8cb15e 1-75
+.gitignore
+  s_983ae7cc384e76::t_2449c18e8cb15e 7
+README.md
+  s_983ae7cc384e76::t_8856afc0cbadf7 1-62
+docs/demo-script.md
+  s_983ae7cc384e76::t_d6335dbbb1bc83 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "1aedc389f14e458386baeff7b64b11367f8058d8",
+  "prompts": {},
+  "sessions": {
+    "s_983ae7cc384e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d9cdc73-1730-48aa-bcfc-9d726e7f8049",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
