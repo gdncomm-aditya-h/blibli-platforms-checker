@@ -23,6 +23,9 @@ def stop(out_path: str, kill=os.kill) -> int:
         raise RecordingError(f"no recording in progress for {out_path}")
     with open(pid_file) as f:
         pid = int(f.read().strip())
-    kill(pid, signal.SIGINT)
+    try:
+        kill(pid, signal.SIGINT)
+    except ProcessLookupError:
+        pass  # the recorder already exited (Android stops itself after 180 seconds)
     os.remove(pid_file)
     return pid

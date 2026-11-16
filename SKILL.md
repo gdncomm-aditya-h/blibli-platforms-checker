@@ -36,7 +36,7 @@ Config comes from `config.json` in the working folder (copy `config.example.json
 1. Run `run.py preflight --config config.json [--ios PATH] [--android PATH]`. It checks the artifact, the device and the web URL, and prints a table.
 2. Artifact priority: an existing .ipa/.app/.apk (given by the QA or found in `artifact_globs`); else build from `project_path`; else ask the QA. An iOS `.ipa` that is a device build cannot run on a simulator, so it is skipped and the project is built.
 3. If several simulators or devices are available, `preflight` stops and lists them. Ask the QA which one and set it in the config (`ios.simulator`, `android.device`).
-4. For each mobile platform run `run.py prepare ios|android --config config.json`. It builds if needed, installs and launches, and prints the device id and artifact.
+4. For each mobile platform run `run.py prepare ios|android --config config.json [--artifact PATH]` (pass the same path the QA gave to `preflight`). It builds if needed, installs and launches, and prints the device id and artifact.
 
 ## 3. Login pause
 
@@ -47,14 +47,14 @@ Open the iOS app, the Android app and the web page. Tell the QA: "Sign in on eac
 Create the run folder `parity-runs/<KEY>/<YYYYMMDD-HHMMSS>/` with `report/shots/`. Run the steps on each platform in order (one platform at a time; run platforms in parallel only if the QA says subagents can reach the tools). For each step on each platform:
 
 1. Do the action.
-2. Save a screenshot to `report/shots/<platform>-<step id>.png`.
-   - iOS: `run.py shot ios <path> --config config.json`. Drive the app with the iOS simulator tool, using the device id from `prepare`.
-   - Android: `run.py shot android <path> --config config.json`. Read the screen with `run.py android-dump --config config.json` (text, resource ids, centers) and tap with `run.py android-tap "<exact text>" --config config.json`.
-   - Web: use the chrome-devtools tools. Resize the page to 375x812 first. Save with `take_screenshot` and an absolute `filePath`.
+2. Save a screenshot to `<run folder>/report/shots/<platform>-<step id>.png`, and write `shot` in `results.json` as the relative path `report/shots/<platform>-<step id>.png` (never an absolute path).
+   - iOS: `run.py shot ios <run folder>/report/shots/ios-<step id>.png --config config.json`. Drive the app with the iOS simulator tool, using the device id from `prepare`.
+   - Android: `run.py shot android <run folder>/report/shots/android-<step id>.png --config config.json`. Read the screen with `run.py android-dump --config config.json` (text, resource ids, centers) and tap with `run.py android-tap "<exact text>" --config config.json`.
+   - Web: use the chrome-devtools tools. Resize the page to 375x812 first. Save with `take_screenshot` and `filePath` set to the absolute path `<run folder>/report/shots/web-<step id>.png`.
 3. Record what you saw: the visible texts, the key elements, and any values (prices, counts, dates).
 4. Set the status: `done`, `not_reached` (this platform has no way to do the step), or `blocked` (crash, tool failure, signed out). If a step is blocked or not reached, still try the later steps; mark them `blocked` if they cannot run.
 
-Video (optional but recommended on mobile): before the first step run `run.py record start ios|android report/video/<platform>.mp4 --config config.json`, and after the last step run `run.py record stop ios|android report/video/<platform>.mp4 --config config.json`. Android records at most 180 seconds per file.
+Video (optional but recommended on mobile): before the first step run `run.py record start ios|android <run folder>/report/video/<platform>.mp4 --config config.json`, and after the last step run `run.py record stop ios|android <run folder>/report/video/<platform>.mp4 --config config.json`. Android records at most 180 seconds per file.
 
 ## 5. Compare
 

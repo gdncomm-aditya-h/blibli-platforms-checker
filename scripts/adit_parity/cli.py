@@ -3,10 +3,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import time
 
-from . import runner
-from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_jira, render_md, results
+from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_jira, render_md, results, runner
 
 
 def _finalize(args) -> int:
@@ -43,7 +41,7 @@ def _report(args) -> int:
     data = results.finalize(results.load(path))
     results.save(path, data)
     with open(os.path.join(args.run_dir, "report.md"), "w") as f:
-        f.write(render_md.render_md(data))
+        f.write(render_md.render_md(data, args.run_dir))
     if not args.no_html:
         os.makedirs(os.path.join(args.run_dir, "report"), exist_ok=True)
         with open(os.path.join(args.run_dir, "report", "index.html"), "w") as f:
@@ -63,11 +61,7 @@ def _record(args) -> int:
         return 0
     recording.stop(args.out)
     if args.platform == "android":
-        time.sleep(1.5)  # let screenrecord finalize the file before pulling it
-        for cmd in android.stop_cmds(_android_serial(cfg), args.out):
-            runner.run(cmd)
-    else:
-        time.sleep(1.0)
+        android.stop_recording(_android_serial(cfg), args.out)
     return 0
 
 
@@ -145,6 +139,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError) as exc:
+    except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
+            runner.CommandError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"error: {exc}")
         return 2

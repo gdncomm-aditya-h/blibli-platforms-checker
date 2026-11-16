@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import time
 import xml.etree.ElementTree as ET
 
 from . import runner
@@ -69,3 +70,10 @@ def record_cmd(serial: str) -> list[str]:
 def stop_cmds(serial: str, out_path: str) -> list[list[str]]:
     return [["adb", "-s", serial, "shell", "pkill", "-2", "screenrecord"],
             ["adb", "-s", serial, "pull", _REMOTE_MP4, out_path]]
+
+
+def stop_recording(serial: str, out_path: str, run=runner.run, wait: float = 1.5) -> None:
+    stop, pull = stop_cmds(serial, out_path)
+    run(stop, check=False)  # nothing to stop if screenrecord already ended
+    time.sleep(wait)  # let screenrecord finalize the file
+    run(pull)

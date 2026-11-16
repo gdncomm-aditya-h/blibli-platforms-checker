@@ -14,6 +14,8 @@ def render_jira(data: dict) -> str:
     needs_attention = [s for s in steps if s.get("verdict") not in ("MATCH", "N/A")]
     if needs_attention:
         out.append(f"{len(needs_attention)} of {len(steps)} steps need attention.")
+    elif summary.get("MATCH", 0) == 0:
+        out.append("Nothing was compared: every step applies to fewer than two platforms.")
     else:
         out.append("All steps match across platforms.")
     out += ["", "| Verdict | Count |", "|---|---|"]

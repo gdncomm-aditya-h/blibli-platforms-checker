@@ -12,7 +12,7 @@ def mk_step(applies, statuses, diffs=(), step_id="S1"):
         "expected": "it works",
         "applies_to": list(applies),
         "results": {
-            p: {"status": s, "observed": {"texts": [], "elements": [], "values": {}}, "shot": "", "notes": ""}
+            p: {"status": s, "observed": {"texts": [], "elements": [], "values": {}}, "shot": "report/shots/x.png", "notes": ""}
             for p, s in statuses.items()
         },
         "diffs": list(diffs),

@@ -29,6 +29,8 @@ def _platform_report(platform: str, cfg: dict, given: str | None, run) -> dict:
     res = artifacts.resolve_artifact(platform, cfg, given)
     if res.kind == "ask":
         problems.append(f"{platform}: no artifact and no project path, ask the QA for a file path or a project to build")
+    if given and res.path != given:
+        problems.append(f"{platform}: given artifact {given} not used ({res.note or 'not usable'})")
     device = None
     try:
         device = _select_device(platform, cfg, run)
@@ -61,6 +63,8 @@ def format_table(report: dict) -> str:
 
 def prepare(platform: str, cfg: dict, given: str | None, run=runner.run) -> dict:
     res = artifacts.resolve_artifact(platform, cfg, given)
+    if given and res.path != given:
+        raise artifacts.ArtifactError(f"{platform}: given artifact {given} not used ({res.note or 'not usable'})")
     if res.kind == "ask":
         raise artifacts.ArtifactError(f"{platform}: no artifact and no project path, ask the QA")
     if res.kind == "build":

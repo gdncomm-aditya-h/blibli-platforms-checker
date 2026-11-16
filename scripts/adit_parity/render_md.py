@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import os
+
+from . import results as results_mod
+
 
 def esc(text: str) -> str:
     return str(text).replace("\\", "\\\\").replace("|", "\\|").replace("`", "\\`").replace("\n", " ")
 
 
-def render_md(data: dict) -> str:
+def render_md(data: dict, run_dir: str | None = None) -> str:
     run = data.get("run", {})
     title = esc(run.get("title") or run.get("ticket") or "Parity run")
     out = [f"# Platform parity: {title}", ""]
@@ -21,14 +25,16 @@ def render_md(data: dict) -> str:
         out += ["", f"## {esc(step['id'])} · {step.get('verdict', '?')} · {esc(step['action'])}", "",
                 f"Expected: {esc(step['expected'])}", "",
                 "| Platform | Status | Observed | Screenshot |", "|---|---|---|---|"]
-        for platform in step.get("applies_to", []):
-            res = step.get("results", {}).get(platform)
+        for platform in results_mod.applicable(step):
+            res = (step.get("results") or {}).get(platform)
             if res is None:
                 out.append(f"| {platform} | no result | - | - |")
                 continue
             observed = esc("; ".join(res.get("observed", {}).get("texts", []))) or "-"
-            shot = f"![{platform} {step['id']}]({res['shot']})" if res.get("shot") else "-"
-            out.append(f"| {platform} | {res['status']} | {observed} | {shot} |")
+            shot_path = res.get("shot", "")
+            has_shot = bool(shot_path) and (run_dir is None or os.path.exists(os.path.join(run_dir, shot_path)))
+            shot = f"![{platform} {step['id']}]({shot_path})" if has_shot else "no screenshot"
+            out.append(f"| {platform} | {esc(res.get('status', 'no result'))} | {observed} | {shot} |")
         for diff in step.get("diffs", []):
             allowed = " (allowed)" if diff.get("allowed") else ""
             out.append("")

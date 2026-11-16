@@ -5,6 +5,8 @@ import os
 import re
 import zipfile
 
+from . import results as results_mod
+
 CSS = """
 body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:24px;color:#1b1b1f;background:#f6f7f9}
 h1{margin:0 0 4px}.meta{color:#666;margin-bottom:16px}
@@ -55,8 +57,8 @@ def render_html(data: dict, run_dir: str) -> str:
         verdict = step.get("verdict", "?").replace("/", "")
         out.append(f"<section class=\"step verdict-{_e(verdict)}\"><h2>{_e(step['id'])} · {_e(step.get('verdict', '?'))}"
                    f" · {_e(step['action'])}</h2><p>Expected: {_e(step['expected'])}</p><div class=\"cols\">")
-        for platform in step.get("applies_to", []):
-            res = step.get("results", {}).get(platform, {})
+        for platform in results_mod.applicable(step):
+            res = (step.get("results") or {}).get(platform) or {}
             out.append(f"<div class=\"col\" data-platform=\"{_e(platform)}\"><h3>{_e(platform)} · {_e(res.get('status', 'no result'))}</h3>")
             shot = res.get("shot", "")
             if shot and os.path.exists(os.path.join(run_dir, shot)):

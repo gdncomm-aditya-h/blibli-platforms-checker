@@ -50,6 +50,8 @@ def _find_file(platform: str, cfg: dict, given: str | None) -> tuple[str | None,
     notes = []
     for path in candidates:
         if not os.path.exists(path):
+            if given:
+                notes.append(f"given path not found: {path}")
             continue
         if platform == "ios" and not ios_runs_on_simulator(path):
             notes.append(f"skipped {path}: device build, not runnable on the simulator")

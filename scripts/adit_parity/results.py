@@ -5,16 +5,23 @@ import json
 VERDICTS = ("MATCH", "DIFF", "MISSING", "BLOCKED", "N/A")
 
 
+def applicable(step: dict) -> list:
+    return step.get("applies_to") or list(step.get("results") or {})
+
+
 def compute_verdict(step: dict) -> str:
-    applies = step.get("applies_to", [])
+    applies = applicable(step)
     if len(applies) < 2:
         return "N/A"
-    per_platform = step.get("results", {})
-    statuses = [per_platform.get(p, {}).get("status", "blocked") for p in applies]
-    if "blocked" in statuses:
+    per_platform = step.get("results") or {}
+    entries = [per_platform.get(p) or {} for p in applies]
+    statuses = [e.get("status") for e in entries]
+    if any(s not in ("done", "not_reached") for s in statuses):
         return "BLOCKED"
     if "not_reached" in statuses:
         return "MISSING"
+    if any(not e.get("shot") for e in entries):
+        return "BLOCKED"  # a pass needs screenshot evidence
     if any(not d.get("allowed", False) for d in step.get("diffs", [])):
         return "DIFF"
     return "MATCH"

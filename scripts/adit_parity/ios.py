@@ -17,11 +17,14 @@ def list_booted(run=runner.run) -> list[dict]:
 
 def select_simulator(wanted: str | None, run=runner.run) -> str:
     booted = list_booted(run)
-    by_name = {b["name"]: b["udid"] for b in booted}
-    udids = {b["udid"] for b in booted}
-    if wanted in udids:
+    names = [b["name"] for b in booted]
+    by_label = {}
+    for b in booted:
+        label = b["name"] if names.count(b["name"]) == 1 else f"{b['name']} ({b['udid']})"
+        by_label[label] = b["udid"]
+    if wanted in {b["udid"] for b in booted}:
         return wanted
-    return by_name[devices.select_device(list(by_name), wanted, "booted simulator")]
+    return by_label[devices.select_device(list(by_label), wanted, "booted simulator")]
 
 
 def install(udid: str, app_path: str, run=runner.run) -> None:
