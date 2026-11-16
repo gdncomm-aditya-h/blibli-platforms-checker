@@ -1,0 +1,76 @@
+---
+name: adit-qa-feature-parity
+description: Run the same steps in the same order on iOS, Android and web, then report per-step platform parity (MATCH, DIFF, MISSING, BLOCKED) with screenshot evidence. Use when QA gives a ticket, test cases or steps and wants to check a feature or flow across all platforms. Command /adit-qa-feature-parity <KEY>.
+---
+
+# adit-qa-feature-parity
+
+One ticket in, a platform-parity verdict out, with evidence. Helper scripts live in `scripts/`; call them as `python3 <this skill's folder>/scripts/run.py <command>`.
+
+## Rules
+
+- Never type, store or read passwords. The QA signs in themselves.
+- Every step on every platform needs a screenshot.
+- Never write MATCH for a step you did not observe on every applicable platform.
+- Same environment and same account on all platforms.
+- `report.md` is always produced. Everything else is optional.
+
+## 1. Intake
+
+Input is a Jira key (read it with the Atlassian MCP `getJiraIssue`), pasted test cases, or plain steps. Turn it into `flow.json`:
+
+```json
+{"title": "Add to cart", "steps": [
+  {"id": "S1", "action": "Open the product page", "expected": "Product name and price show", "applies_to": ["ios", "android", "web"]}
+]}
+```
+
+`applies_to` lists the platforms a step makes sense on (a push-permission prompt is not on web). Show the steps and ask the QA to confirm once, unless they said to skip.
+
+Then ask which extras they want: HTML report (default yes), PowerPoint (default no), Jira comment (default no).
+
+## 2. Preflight and prepare
+
+Config comes from `config.json` in the working folder (copy `config.example.json`).
+
+1. Run `run.py preflight --config config.json [--ios PATH] [--android PATH]`. It checks the artifact, the device and the web URL, and prints a table.
+2. Artifact priority: an existing .ipa/.app/.apk (given by the QA or found in `artifact_globs`); else build from `project_path`; else ask the QA. An iOS `.ipa` that is a device build cannot run on a simulator, so it is skipped and the project is built.
+3. If several simulators or devices are available, `preflight` stops and lists them. Ask the QA which one and set it in the config (`ios.simulator`, `android.device`).
+4. For each mobile platform run `run.py prepare ios|android --config config.json`. It builds if needed, installs and launches, and prints the device id and artifact.
+
+## 3. Login pause
+
+Open the iOS app, the Android app and the web page. Tell the QA: "Sign in on each platform with the same test account, then tell me when you are done." Wait. Then look at each screen: a platform that is still signed out gets every step marked `blocked`.
+
+## 4. Run
+
+Create the run folder `parity-runs/<KEY>/<YYYYMMDD-HHMMSS>/` with `report/shots/`. Run the steps on each platform in order (one platform at a time; run platforms in parallel only if the QA says subagents can reach the tools). For each step on each platform:
+
+1. Do the action.
+2. Save a screenshot to `report/shots/<platform>-<step id>.png`.
+   - iOS: `run.py shot ios <path> --config config.json`. Drive the app with the iOS simulator tool, using the device id from `prepare`.
+   - Android: `run.py shot android <path> --config config.json`. Read the screen with `run.py android-dump --config config.json` (text, resource ids, centers) and tap with `run.py android-tap "<exact text>" --config config.json`.
+   - Web: use the chrome-devtools tools. Resize the page to 375x812 first. Save with `take_screenshot` and an absolute `filePath`.
+3. Record what you saw: the visible texts, the key elements, and any values (prices, counts, dates).
+4. Set the status: `done`, `not_reached` (this platform has no way to do the step), or `blocked` (crash, tool failure, signed out). If a step is blocked or not reached, still try the later steps; mark them `blocked` if they cannot run.
+
+## 5. Compare
+
+For each step compare the platforms on five aspects: `reached`, `wording`, `elements`, `order`, `values`. Add a `diffs` entry for each difference: `{"aspect": "wording", "detail": "iOS says X, Android says Y", "allowed": false}`. Set `allowed: true` only when the difference matches `defaults/allowed_differences.md` or the config's `allowed_differences`.
+
+Write `results.json` in the run folder:
+
+```json
+{"run": {"ticket": "KEY", "title": "...", "environment": "uatb", "started_at": "2026-11-16T10:30:00"},
+ "platforms": {"ios": {"device": "slot-a"}, "android": {"device": "emulator-5554"}, "web": {"url": "https://..."}},
+ "steps": [{"id": "S1", "action": "...", "expected": "...", "applies_to": ["ios", "android"],
+   "results": {"ios": {"status": "done", "observed": {"texts": ["..."], "elements": ["..."], "values": {"price": "10.000"}},
+                       "shot": "report/shots/ios-S1.png", "notes": ""}},
+   "diffs": []}]}
+```
+
+Do not write `verdict` or `summary`; the script computes them.
+
+## 6. Report
+
+Run `run.py report <run folder>` (add `--no-html` if the QA did not want HTML). It writes `report.md`, `report/index.html` and a `.zip`. Open `report/index.html` for the QA and tell them the verdict counts and the steps that differ.
