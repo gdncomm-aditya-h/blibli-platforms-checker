@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Add a product to the cart (synthetic example)</title><style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:24px;color:#1b1b1f;background:#f6f7f9}
+h1{margin:0 0 4px}.meta{color:#666;margin-bottom:16px}
+.banner{display:flex;gap:12px;margin:16px 0 24px}
+.pill{padding:8px 16px;border-radius:8px;font-weight:600;background:#e4e6eb}
+.pill.verdict-MATCH{background:#d6f5df}.pill.verdict-DIFF{background:#ffd9d9}
+.pill.verdict-MISSING{background:#ffe9c2}.pill.verdict-BLOCKED{background:#e2d9ff}
+.step{background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border-left:6px solid #aaa}
+.step.verdict-MATCH{border-color:#2e9e57}.step.verdict-DIFF{border-color:#d93636}
+.step.verdict-MISSING{border-color:#e09b1a}.step.verdict-BLOCKED{border-color:#7a5af8}
+.cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}
+.col img,.col video{max-width:100%;border:1px solid #ddd;border-radius:6px}
+.none{padding:40px 8px;text-align:center;background:#eee;border-radius:6px;color:#777}
+.diffs li.bad{color:#b42318}.diffs li.ok{color:#666}
+</style></head><body>
+<h1>Platform parity: Add a product to the cart (synthetic example)</h1>
+<div class="meta">Ticket DEMO-1 · uatb · 2026-11-16T10:30:00</div>
+<div class="banner">
+<div class="pill verdict-MATCH">MATCH: 5</div>
+<div class="pill verdict-DIFF">DIFF: 1</div>
+<div class="pill verdict-MISSING">MISSING: 0</div>
+<div class="pill verdict-BLOCKED">BLOCKED: 0</div>
+<div class="pill verdict-NA">N/A: 0</div>
+</div>
+<section class="step verdict-MATCH"><h2>S1 · MATCH · Open the home page</h2><p>Expected: Home page shows with a search box</p><div class="cols">
+<div class="col" data-platform="ios"><h3>ios · done</h3>
+<img src="shots/ios-S1.png" alt="ios S1">
+<ul><li>Search products</li></ul>
+</div>
+<div class="col" data-platform="android"><h3>android · done</h3>
+<img src="shots/android-S1.png" alt="android S1">
+<ul><li>Search products</li></ul>
+</div>
+<div class="col" data-platform="web"><h3>web · done</h3>
+<img src="shots/web-S1.png" alt="web S1">
+<ul><li>Search products</li></ul>
+</div>
+</div>
+</section>
+<section class="step verdict-MATCH"><h2>S2 · MATCH · Search for &#x27;notebook&#x27;</h2><p>Expected: Results list shows notebooks</p><div class="cols">
+<div class="col" data-platform="ios"><h3>ios · done</h3>
+<img src="shots/ios-S2.png" alt="ios S2">
+<ul><li>12 results</li></ul>
+</div>
+<div class="col" data-platform="android"><h3>android · done</h3>
+<img src="shots/android-S2.png" alt="android S2">
+<ul><li>12 results</li></ul>
+</div>
+<div class="col" data-platform="web"><h3>web · done</h3>
+<img src="shots/web-S2.png" alt="web S2">
+<ul><li>12 results</li></ul>
+</div>
+</div>
+</section>
+<section class="step verdict-MATCH"><h2>S3 · MATCH · Open the first result</h2><p>Expected: Product page shows name and price</p><div class="cols">
+<div class="col" data-platform="ios"><h3>ios · done</h3>
+<img src="shots/ios-S3.png" alt="ios S3">
+<ul><li>Notebook A5</li><li>Rp 25.000</li></ul>
+</div>
+<div class="col" data-platform="android"><h3>android · done</h3>
+<img src="shots/android-S3.png" alt="android S3">
+<ul><li>Notebook A5</li><li>Rp 25.000</li></ul>
+</div>
+<div class="col" data-platform="web"><h3>web · done</h3>
+<img src="shots/web-S3.png" alt="web S3">
+<ul><li>Notebook A5</li><li>Rp 25.000</li></ul>
+</div>
+</div>
+</section>
+<section class="step verdict-DIFF"><h2>S4 · DIFF · Tap the add button</h2><p>Expected: Item is added and the button confirms it</p><div class="cols">
+<div class="col" data-platform="ios"><h3>ios · done</h3>
+<img src="shots/ios-S4.png" alt="ios S4">
+<ul><li>Add to cart</li><li>Added</li></ul>
+</div>
+<div class="col" data-platform="android"><h3>android · done</h3>
+<img src="shots/android-S4.png" alt="android S4">
+<ul><li>Add to basket</li><li>Added</li></ul>
+</div>
+<div class="col" data-platform="web"><h3>web · done</h3>
+<img src="shots/web-S4.png" alt="web S4">
+<ul><li>Add to cart</li><li>Added</li></ul>
+</div>
+</div>
+<ul class="diffs">
+<li class="bad"><b>wording</b>: iOS and web say &#x27;Add to cart&#x27;, Android says &#x27;Add to basket&#x27;</li>
+</ul>
+</section>
+<section class="step verdict-MATCH"><h2>S5 · MATCH · Open the cart</h2><p>Expected: Cart shows 1 item and the total</p><div class="cols">
+<div class="col" data-platform="ios"><h3>ios · done</h3>
+<img src="shots/ios-S5.png" alt="ios S5">
+<ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul>
+</div>
+<div class="col" data-platform="android"><h3>android · done</h3>
+<img src="shots/android-S5.png" alt="android S5">
+<ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul>
+</div>
+<div class="col" data-platform="web"><h3>web · done</h3>
+<img src="shots/web-S5.png" alt="web S5">
+<ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul>
+</div>
+</div>
+</section>
+<section class="step verdict-MATCH"><h2>S6 · MATCH · Go to checkout</h2><p>Expected: Checkout page shows the address step</p><div class="cols">
+<div class="col" data-platform="ios"><h3>ios · done</h3>
+<img src="shots/ios-S6.png" alt="ios S6">
+<ul><li>Address</li></ul>
+</div>
+<div class="col" data-platform="android"><h3>android · done</h3>
+<img src="shots/android-S6.png" alt="android S6">
+<ul><li>Address</li></ul>
+</div>
+<div class="col" data-platform="web"><h3>web · done</h3>
+<img src="shots/web-S6.png" alt="web S6">
+<ul><li>Address</li></ul>
+</div>
+</div>
+<ul class="diffs">
+<li class="ok"><b>elements</b> (allowed): Android shows the system back arrow, iOS shows a back chevron</li>
+</ul>
+</section>
+</body></html>

@@ -1,0 +1,349 @@
+{
+  "run": {
+    "ticket": "DEMO-1",
+    "title": "Add a product to the cart (synthetic example)",
+    "environment": "uatb",
+    "started_at": "2026-11-16T10:30:00"
+  },
+  "platforms": {
+    "ios": {
+      "device": "iPhone simulator"
+    },
+    "android": {
+      "device": "Android emulator"
+    },
+    "web": {
+      "url": "https://uatb.example.com"
+    }
+  },
+  "steps": [
+    {
+      "id": "S1",
+      "action": "Open the home page",
+      "expected": "Home page shows with a search box",
+      "applies_to": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "results": {
+        "ios": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Search products"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/ios-S1.png",
+          "notes": ""
+        },
+        "android": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Search products"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/android-S1.png",
+          "notes": ""
+        },
+        "web": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Search products"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/web-S1.png",
+          "notes": ""
+        }
+      },
+      "diffs": [],
+      "verdict": "MATCH"
+    },
+    {
+      "id": "S2",
+      "action": "Search for 'notebook'",
+      "expected": "Results list shows notebooks",
+      "applies_to": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "results": {
+        "ios": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "12 results"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/ios-S2.png",
+          "notes": ""
+        },
+        "android": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "12 results"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/android-S2.png",
+          "notes": ""
+        },
+        "web": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "12 results"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/web-S2.png",
+          "notes": ""
+        }
+      },
+      "diffs": [],
+      "verdict": "MATCH"
+    },
+    {
+      "id": "S3",
+      "action": "Open the first result",
+      "expected": "Product page shows name and price",
+      "applies_to": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "results": {
+        "ios": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Notebook A5",
+              "Rp 25.000"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/ios-S3.png",
+          "notes": ""
+        },
+        "android": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Notebook A5",
+              "Rp 25.000"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/android-S3.png",
+          "notes": ""
+        },
+        "web": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Notebook A5",
+              "Rp 25.000"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/web-S3.png",
+          "notes": ""
+        }
+      },
+      "diffs": [],
+      "verdict": "MATCH"
+    },
+    {
+      "id": "S4",
+      "action": "Tap the add button",
+      "expected": "Item is added and the button confirms it",
+      "applies_to": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "results": {
+        "ios": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Add to cart",
+              "Added"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/ios-S4.png",
+          "notes": ""
+        },
+        "android": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Add to basket",
+              "Added"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/android-S4.png",
+          "notes": ""
+        },
+        "web": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Add to cart",
+              "Added"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/web-S4.png",
+          "notes": ""
+        }
+      },
+      "diffs": [
+        {
+          "aspect": "wording",
+          "detail": "iOS and web say 'Add to cart', Android says 'Add to basket'",
+          "allowed": false
+        }
+      ],
+      "verdict": "DIFF"
+    },
+    {
+      "id": "S5",
+      "action": "Open the cart",
+      "expected": "Cart shows 1 item and the total",
+      "applies_to": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "results": {
+        "ios": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Cart (1)",
+              "Total Rp 25.000"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/ios-S5.png",
+          "notes": ""
+        },
+        "android": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Cart (1)",
+              "Total Rp 25.000"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/android-S5.png",
+          "notes": ""
+        },
+        "web": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Cart (1)",
+              "Total Rp 25.000"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/web-S5.png",
+          "notes": ""
+        }
+      },
+      "diffs": [],
+      "verdict": "MATCH"
+    },
+    {
+      "id": "S6",
+      "action": "Go to checkout",
+      "expected": "Checkout page shows the address step",
+      "applies_to": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "results": {
+        "ios": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Address"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/ios-S6.png",
+          "notes": ""
+        },
+        "android": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Address"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/android-S6.png",
+          "notes": ""
+        },
+        "web": {
+          "status": "done",
+          "observed": {
+            "texts": [
+              "Address"
+            ],
+            "elements": [],
+            "values": {}
+          },
+          "shot": "report/shots/web-S6.png",
+          "notes": ""
+        }
+      },
+      "diffs": [
+        {
+          "aspect": "elements",
+          "detail": "Android shows the system back arrow, iOS shows a back chevron",
+          "allowed": true
+        }
+      ],
+      "verdict": "MATCH"
+    }
+  ],
+  "summary": {
+    "MATCH": 5,
+    "DIFF": 1,
+    "MISSING": 0,
+    "BLOCKED": 0,
+    "N/A": 0
+  }
+}

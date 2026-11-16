@@ -4,3 +4,4 @@ __pycache__/
 parity-runs/
 config.json
 .DS_Store
+*.zip
