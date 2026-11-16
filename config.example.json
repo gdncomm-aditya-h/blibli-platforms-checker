@@ -1,0 +1,20 @@
+{
+  "environment": "uatb",
+  "output_dir": "parity-runs",
+  "web": {"url": "https://uatb.example.com", "viewport": "375x812"},
+  "ios": {
+    "bundle_id": "com.example.app",
+    "artifact_globs": ["~/Downloads/*.app", "~/Downloads/*.ipa"],
+    "project_path": "~/path/to/ios-project",
+    "build_cmd": "xcodebuild -scheme App -sdk iphonesimulator -configuration Debug build",
+    "simulator": "slot-a"
+  },
+  "android": {
+    "package": "com.example.app",
+    "artifact_globs": ["~/Downloads/*.apk"],
+    "project_path": "~/path/to/android-project",
+    "build_cmd": "./gradlew assembleDebug",
+    "device": "emulator-5554"
+  },
+  "allowed_differences": []
+}
