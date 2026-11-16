@@ -83,3 +83,7 @@ Run `run.py report <run folder>` (add `--no-html` if the QA did not want HTML). 
 2. Wait for the QA to confirm. Never post without it.
 3. Post it with the Atlassian MCP `addOrEditJiraIssueComment` (markdown).
 4. Attach the zip with `uploadAttachmentToJiraIssue` (two phases: call with `filePath` to get an upload command, run it, then call again with the `fileId`). If the attach fails, tell the QA where the zip is.
+
+## 8. PowerPoint (only if the QA chose it)
+
+Use the `anthropic-skills:pptx` skill to build `report.pptx` in the run folder from `results.json`: one summary slide with the verdict counts, then one slide per step that is not MATCH, with the platform screenshots side by side and the differences listed. Do not add a Python dependency for this.
