@@ -1,0 +1,27 @@
+scripts/adit_parity/devices.py
+  s_983ae7cc384e76::t_654bb8082421f2 1-17
+scripts/adit_parity/android.py
+  s_983ae7cc384e76::t_654bb8082421f2 1-59
+tests/test_devices.py
+  s_983ae7cc384e76::t_afe88c829389bc 1-110
+scripts/adit_parity/cli.py
+  s_983ae7cc384e76::t_654bb8082421f2 4,7,16-42,46,50-65,67-71
+scripts/adit_parity/ios.py
+  s_983ae7cc384e76::t_654bb8082421f2 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "bfbfbf4869ede8fef6b9fb8964da61047d513a94",
+  "prompts": {},
+  "sessions": {
+    "s_983ae7cc384e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d9cdc73-1730-48aa-bcfc-9d726e7f8049",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
