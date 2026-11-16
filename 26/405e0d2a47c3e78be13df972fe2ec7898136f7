@@ -1,0 +1,23 @@
+.gitignore
+  s_983ae7cc384e76::t_64bc51d3f3b972 1-6
+docs/superpowers/plans/2026-11-16-adit-qa-feature-parity.md
+  s_983ae7cc384e76::t_bd5dcec3c637cf 1-303
+docs/superpowers/specs/2026-11-16-adit-qa-feature-parity-design.md
+  s_983ae7cc384e76::t_e833af94766bb7 1-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "26405e0d2a47c3e78be13df972fe2ec7898136f7",
+  "prompts": {},
+  "sessions": {
+    "s_983ae7cc384e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d9cdc73-1730-48aa-bcfc-9d726e7f8049",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
