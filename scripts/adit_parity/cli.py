@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import android, artifacts, config, devices, ios, preflight, results
+from . import android, artifacts, config, devices, ios, preflight, render_md, results
 
 
 def _finalize(args) -> int:
@@ -36,6 +36,15 @@ def _android_tap(args) -> int:
     return 0 if android.tap_text(_android_serial(config.load_config(args.config)), args.text) else 1
 
 
+def _report(args) -> int:
+    path = os.path.join(args.run_dir, "results.json")
+    data = results.finalize(results.load(path))
+    results.save(path, data)
+    with open(os.path.join(args.run_dir, "report.md"), "w") as f:
+        f.write(render_md.render_md(data))
+    return 0
+
+
 def _preflight(args) -> int:
     report = preflight.run_preflight(config.load_config(args.config), {"ios": args.ios, "android": args.android})
     print(preflight.format_table(report))
@@ -58,6 +67,11 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("finalize", help="compute verdicts and summary in results.json")
     p.add_argument("run_dir")
     p.set_defaults(func=_finalize)
+
+    p = sub.add_parser("report", help="finalize results and write the reports")
+    p.add_argument("run_dir")
+    p.add_argument("--no-html", action="store_true")
+    p.set_defaults(func=_report)
 
     p = sub.add_parser("shot", help="save a screenshot of the iOS simulator or Android device")
     p.add_argument("platform", choices=["ios", "android"])
