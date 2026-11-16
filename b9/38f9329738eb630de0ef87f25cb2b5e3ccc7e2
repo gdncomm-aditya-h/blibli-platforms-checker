@@ -1,0 +1,47 @@
+tests/test_review_fixes.py
+  s_983ae7cc384e76::t_fd8a1e2639af39 1-160
+tests/helpers.py
+  s_983ae7cc384e76::t_fd8a1e2639af39 15
+SKILL.md
+  s_983ae7cc384e76::t_cc6643ee515a89 39,50-53,57
+scripts/adit_parity/android.py
+  s_983ae7cc384e76::t_8eedfd1e8014cd 4,73-79
+scripts/adit_parity/artifacts.py
+  s_983ae7cc384e76::t_d33d8bd9ae168e 53-54
+scripts/adit_parity/cli.py
+  s_983ae7cc384e76::t_a25c99e7002cc8 7,44,64,142-143
+scripts/adit_parity/config.py
+  s_983ae7cc384e76::t_c51cef8092bdbe 4,6-7,17,23-24
+scripts/adit_parity/ios.py
+  s_983ae7cc384e76::t_c3eb30fadacd20 20-25,27
+scripts/adit_parity/preflight.py
+  s_983ae7cc384e76::t_219ad79f2015de 32-33,66-67
+scripts/adit_parity/recording.py
+  s_983ae7cc384e76::t_74c82ad0f175d9 26-29
+scripts/adit_parity/render_html.py
+  s_983ae7cc384e76::t_5230ad1c2e6491 8-9,60-61
+scripts/adit_parity/render_jira.py
+  s_983ae7cc384e76::t_1d14ef98301580 17-18
+scripts/adit_parity/render_md.py
+  s_983ae7cc384e76::t_c2de9a4fb6f810 3-6,12,28-29,34-37
+scripts/adit_parity/results.py
+  s_983ae7cc384e76::t_9b7bb795e7ccd4 8-11,13,16-19,23-24
+scripts/adit_parity/runner.py
+  s_983ae7cc384e76::t_ce00202733ccad 6-9,11-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "b938f9329738eb630de0ef87f25cb2b5e3ccc7e2",
+  "prompts": {},
+  "sessions": {
+    "s_983ae7cc384e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d9cdc73-1730-48aa-bcfc-9d726e7f8049",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
