@@ -34,3 +34,7 @@ def launch(udid: str, bundle_id: str, run=runner.run) -> None:
 
 def screenshot(udid: str, out_path: str, run=runner.run) -> None:
     run(["xcrun", "simctl", "io", udid, "screenshot", out_path])
+
+
+def record_cmd(udid: str, out_path: str) -> list[str]:
+    return ["xcrun", "simctl", "io", udid, "recordVideo", "--force", out_path]

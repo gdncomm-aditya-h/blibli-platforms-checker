@@ -54,6 +54,8 @@ Create the run folder `parity-runs/<KEY>/<YYYYMMDD-HHMMSS>/` with `report/shots/
 3. Record what you saw: the visible texts, the key elements, and any values (prices, counts, dates).
 4. Set the status: `done`, `not_reached` (this platform has no way to do the step), or `blocked` (crash, tool failure, signed out). If a step is blocked or not reached, still try the later steps; mark them `blocked` if they cannot run.
 
+Video (optional but recommended on mobile): before the first step run `run.py record start ios|android report/video/<platform>.mp4 --config config.json`, and after the last step run `run.py record stop ios|android report/video/<platform>.mp4 --config config.json`. Android records at most 180 seconds per file.
+
 ## 5. Compare
 
 For each step compare the platforms on five aspects: `reached`, `wording`, `elements`, `order`, `values`. Add a `diffs` entry for each difference: `{"aspect": "wording", "detail": "iOS says X, Android says Y", "allowed": false}`. Set `allowed: true` only when the difference matches `defaults/allowed_differences.md` or the config's `allowed_differences`.

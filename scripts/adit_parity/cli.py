@@ -3,8 +3,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 
-from . import android, artifacts, config, devices, ios, preflight, render_html, render_md, results
+from . import runner
+from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_md, results
 
 
 def _finalize(args) -> int:
@@ -47,6 +49,25 @@ def _report(args) -> int:
         with open(os.path.join(args.run_dir, "report", "index.html"), "w") as f:
             f.write(render_html.render_html(data, args.run_dir))
     render_html.make_zip(args.run_dir)
+    return 0
+
+
+def _record(args) -> int:
+    cfg = config.load_config(args.config)
+    if args.action == "start":
+        if args.platform == "ios":
+            cmd = ios.record_cmd(ios.select_simulator(cfg.get("ios", {}).get("simulator")), args.out)
+        else:
+            cmd = android.record_cmd(_android_serial(cfg))
+        recording.start(cmd, args.out)
+        return 0
+    recording.stop(args.out)
+    if args.platform == "android":
+        time.sleep(1.5)  # let screenrecord finalize the file before pulling it
+        for cmd in android.stop_cmds(_android_serial(cfg), args.out):
+            runner.run(cmd)
+    else:
+        time.sleep(1.0)
     return 0
 
 
@@ -93,6 +114,13 @@ def main(argv: list[str]) -> int:
     _add_config(p)
     p.set_defaults(func=_android_tap)
 
+    p = sub.add_parser("record", help="start or stop a screen recording of the iOS simulator or Android device")
+    p.add_argument("action", choices=["start", "stop"])
+    p.add_argument("platform", choices=["ios", "android"])
+    p.add_argument("out")
+    _add_config(p)
+    p.set_defaults(func=_record)
+
     p = sub.add_parser("preflight", help="check artifacts, devices and the web URL")
     p.add_argument("--ios")
     p.add_argument("--android")
@@ -108,6 +136,6 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError) as exc:
+    except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError) as exc:
         print(f"error: {exc}")
         return 2

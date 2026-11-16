@@ -57,3 +57,15 @@ def tap_text(serial: str, text: str, run=runner.run) -> bool:
             run(["adb", "-s", serial, "shell", "input", "tap", str(x), str(y)])
             return True
     return False
+
+
+_REMOTE_MP4 = "/sdcard/parity_rec.mp4"  # screenrecord stops by itself after 180 seconds
+
+
+def record_cmd(serial: str) -> list[str]:
+    return ["adb", "-s", serial, "shell", "screenrecord", _REMOTE_MP4]
+
+
+def stop_cmds(serial: str, out_path: str) -> list[list[str]]:
+    return [["adb", "-s", serial, "shell", "pkill", "-2", "screenrecord"],
+            ["adb", "-s", serial, "pull", _REMOTE_MP4, out_path]]
