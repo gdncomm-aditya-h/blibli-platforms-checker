@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import android, artifacts, config, devices, ios, preflight, render_md, results
+from . import android, artifacts, config, devices, ios, preflight, render_html, render_md, results
 
 
 def _finalize(args) -> int:
@@ -42,6 +42,11 @@ def _report(args) -> int:
     results.save(path, data)
     with open(os.path.join(args.run_dir, "report.md"), "w") as f:
         f.write(render_md.render_md(data))
+    if not args.no_html:
+        os.makedirs(os.path.join(args.run_dir, "report"), exist_ok=True)
+        with open(os.path.join(args.run_dir, "report", "index.html"), "w") as f:
+            f.write(render_html.render_html(data, args.run_dir))
+    render_html.make_zip(args.run_dir)
     return 0
 
 
