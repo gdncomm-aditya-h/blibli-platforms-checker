@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import android, config, devices, ios, results
+from . import android, artifacts, config, devices, ios, preflight, results
 
 
 def _finalize(args) -> int:
@@ -36,6 +36,17 @@ def _android_tap(args) -> int:
     return 0 if android.tap_text(_android_serial(config.load_config(args.config)), args.text) else 1
 
 
+def _preflight(args) -> int:
+    report = preflight.run_preflight(config.load_config(args.config), {"ios": args.ios, "android": args.android})
+    print(preflight.format_table(report))
+    return 0 if all(entry["ready"] for entry in report.values()) else 2
+
+
+def _prepare(args) -> int:
+    print(json.dumps(preflight.prepare(args.platform, config.load_config(args.config), args.artifact), indent=2))
+    return 0
+
+
 def _add_config(parser) -> None:
     parser.add_argument("--config", default="config.json")
 
@@ -63,9 +74,21 @@ def main(argv: list[str]) -> int:
     _add_config(p)
     p.set_defaults(func=_android_tap)
 
+    p = sub.add_parser("preflight", help="check artifacts, devices and the web URL")
+    p.add_argument("--ios")
+    p.add_argument("--android")
+    _add_config(p)
+    p.set_defaults(func=_preflight)
+
+    p = sub.add_parser("prepare", help="build if needed, install and launch the app")
+    p.add_argument("platform", choices=["ios", "android"])
+    p.add_argument("--artifact")
+    _add_config(p)
+    p.set_defaults(func=_prepare)
+
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (devices.DeviceError, config.ConfigError) as exc:
+    except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError) as exc:
         print(f"error: {exc}")
         return 2
