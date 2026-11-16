@@ -1,0 +1,26 @@
+scripts/adit_parity/render_jira.py
+  s_983ae7cc384e76::t_bfaf6ee1dc676b 1-27
+tests/test_render_jira.py
+  s_983ae7cc384e76::t_2e2fce73673ded 1-40
+scripts/adit_parity/cli.py
+  s_983ae7cc384e76::t_bfaf6ee1dc676b 9,74-78,107-109
+  s_983ae7cc384e76::t_ccd7db89a44f1f 110
+SKILL.md
+  s_983ae7cc384e76::t_bfaf6ee1dc676b 79-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "59a2668b346014f178239823afd8bcc5c2763e96",
+  "prompts": {},
+  "sessions": {
+    "s_983ae7cc384e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d9cdc73-1730-48aa-bcfc-9d726e7f8049",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
