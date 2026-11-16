@@ -1,0 +1,29 @@
+SKILL.md
+  s_983ae7cc384e76::t_953693fee96a1c 57-58
+scripts/adit_parity/android.py
+  s_983ae7cc384e76::t_953693fee96a1c 60-71
+tests/test_recording.py
+  s_983ae7cc384e76::t_f9dcc6a9b23f87 1-49
+scripts/adit_parity/recording.py
+  s_983ae7cc384e76::t_953693fee96a1c 1-28
+scripts/adit_parity/cli.py
+  s_983ae7cc384e76::t_953693fee96a1c 6,8-9,55-73,117-123,139
+scripts/adit_parity/ios.py
+  s_983ae7cc384e76::t_953693fee96a1c 37-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "6cb0e0a5a065bce1f3def846340609e2a11dd7fa",
+  "prompts": {},
+  "sessions": {
+    "s_983ae7cc384e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d9cdc73-1730-48aa-bcfc-9d726e7f8049",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
