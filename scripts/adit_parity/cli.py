@@ -6,7 +6,7 @@ import os
 import time
 
 from . import runner
-from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_md, results
+from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_jira, render_md, results
 
 
 def _finalize(args) -> int:
@@ -71,6 +71,11 @@ def _record(args) -> int:
     return 0
 
 
+def _jira(args) -> int:
+    print(render_jira.render_jira(results.finalize(results.load(os.path.join(args.run_dir, "results.json")))))
+    return 0
+
+
 def _preflight(args) -> int:
     report = preflight.run_preflight(config.load_config(args.config), {"ios": args.ios, "android": args.android})
     print(preflight.format_table(report))
@@ -98,6 +103,10 @@ def main(argv: list[str]) -> int:
     p.add_argument("run_dir")
     p.add_argument("--no-html", action="store_true")
     p.set_defaults(func=_report)
+
+    p = sub.add_parser("jira", help="print the Jira comment text for a run")
+    p.add_argument("run_dir")
+    p.set_defaults(func=_jira)
 
     p = sub.add_parser("shot", help="save a screenshot of the iOS simulator or Android device")
     p.add_argument("platform", choices=["ios", "android"])

@@ -76,3 +76,10 @@ Do not write `verdict` or `summary`; the script computes them.
 ## 6. Report
 
 Run `run.py report <run folder>` (add `--no-html` if the QA did not want HTML). It writes `report.md`, `report/index.html` and a `.zip`. Open `report/index.html` for the QA and tell them the verdict counts and the steps that differ.
+
+## 7. Publish to Jira (only if the QA chose it)
+
+1. Run `run.py jira <run folder>` and show the QA the comment text.
+2. Wait for the QA to confirm. Never post without it.
+3. Post it with the Atlassian MCP `addOrEditJiraIssueComment` (markdown).
+4. Attach the zip with `uploadAttachmentToJiraIssue` (two phases: call with `filePath` to get an upload command, run it, then call again with the `fileId`). If the attach fails, tell the QA where the zip is.
