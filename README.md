@@ -6,6 +6,19 @@ A Claude Code skill for QA. Give it a Jira ticket, test cases or plain steps. It
 
 Verdicts: `MATCH`, `DIFF` (wording, elements, order or values differ), `MISSING` (a platform cannot reach the step), `BLOCKED` (crash, tool failure or signed out). Steps that apply to fewer than two platforms are `N/A`.
 
+## Architecture
+
+![Parity Pilot architecture](docs/architecture.png)
+
+One skill (`SKILL.md`) drives everything. It has no sub-skills; it calls tools:
+
+- **Intake:** Jira ticket via the Atlassian MCP, or pasted steps. QA confirms the steps and signs in themselves.
+- **Run:** the same steps on iOS (simulator MCP + `simctl`), Android (`adb`) and web (chrome-devtools MCP). Helpers in `scripts/run.py` take screenshots and videos.
+- **Compare:** Claude records what it saw per step into `results.json`. `run.py report` computes verdicts.
+- **Report:** `report.md`, `report/index.html`, zip. Optional: Jira comment (after QA confirms) and a PPTX via the `anthropic-skills:pptx` skill.
+
+Source: [docs/architecture.html](docs/architecture.html).
+
 ## Install
 
 ```bash
