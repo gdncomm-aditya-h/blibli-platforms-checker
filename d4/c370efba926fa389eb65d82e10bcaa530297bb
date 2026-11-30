@@ -1,0 +1,21 @@
+README.md
+  s_b7f8a33610d97f::t_9c07b6907dbc19 9-21
+docs/architecture.html
+  s_b7f8a33610d97f::t_7eac6c98f056a3 1-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "d4c370efba926fa389eb65d82e10bcaa530297bb",
+  "prompts": {},
+  "sessions": {
+    "s_b7f8a33610d97f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5a8391f5-e883-4678-8285-baba98081d9d",
+        "model": "unknown"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
