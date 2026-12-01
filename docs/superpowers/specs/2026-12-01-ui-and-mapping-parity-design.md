@@ -6,7 +6,7 @@ Status: draft for review. Date: 2026-12-01. Builds on `docs/superpowers/specs/20
 
 Parity Pilot already runs the same steps on iOS, Android and mobile web. For each step it reports whether the platforms match on five aspects: reached, wording, elements, order and values. Claude judges these by looking at the screen, so two kinds of difference slip through:
 
-- **Mapping differences.** The wrong value is shown in a UI slot. For example, a backend field is mapped to the wrong item, or a copy runner wording is put in the wrong place.
+- **Mapping differences.** The wrong value is shown in a UI slot. For example, a backend field is mapped to the wrong item, or a piece of static wording is put in the wrong place.
 - **UI differences.** The content is the same, but padding, margin, size or colour differs.
 
 Both kinds look like UI bugs to a user, but they have different causes and get fixed in different places.
@@ -30,7 +30,6 @@ This work adds **measured** comparison between Android, iOS and mobile web. Each
 - Give Dev the traffic evidence (requests and responses per platform) next to the screen evidence.
 - When a reference exists and matches the build, say which platforms match it:
   - Figma for UI
-  - the copy runner for wording
   - the API spec for fields
 - When no reference exists, still report the difference, state which platforms agree, and mark it as needing a decision.
 - Record PM decisions so the same difference is not raised again.
@@ -46,6 +45,7 @@ This work adds **measured** comparison between Android, iOS and mobile web. Each
 - Pixel-level image diffing. Screenshots are only sampled to find container edges and colours.
 - In-app inspection: debug hooks, injected inspectors, Layout Inspector.
 - Depending on one mocking tool. The repo must work with any mocker.
+- Checking wording against the copy runner (the Excel workbook that holds UI wording). The owner took it out of scope on 2026-12-01: the workflow is mock-heavy. Wording is compared between platforms only.
 - Replacing per-platform screenshot or regression tests.
 
 ## Anti-goals (failure even if it technically works)
@@ -59,11 +59,11 @@ This work adds **measured** comparison between Android, iOS and mobile web. Each
 ## Constraints
 
 - **Release builds.** There is no way to add code, hooks or instrumentation to the apps. The tool reads them from outside: the element tree plus a screenshot.
-- **Python 3.9, standard library only** (README). The Android spike used Pillow and NumPy. The builder needs a standard-library PNG reader built on `zlib`; it can decode just the rows it needs. Spreadsheets (`.xlsx`) can be read with `zipfile` and `xml.etree`. YAML cannot be read without a dependency (see the research prompts).
+- **Python 3.9, standard library only** (README). The Android spike used Pillow and NumPy. The builder needs a standard-library PNG reader built on `zlib`; it can decode just the rows it needs. YAML cannot be read without a dependency (see the research prompts).
 - **Mocker agnostic.** The tool talks to mockers through files and through commands set in the config.
 - **References.** Each reference covers something different, and any of them may be missing or out of date (old features, design drift):
   - Figma covers UI.
-  - The API spec and the copy runner cover mapping. The copy runner is an Excel workbook opened in a browser.
+  - The API spec covers mapping.
 - **Unstable backend data.** Some backend data changes between requests, some states only last a moment, and some data changes just by being looked at. So comparing live screens across platforms is not reliable.
 - **Sign-in.** The QA signs in themselves. The tool never types, stores or reads passwords (unchanged).
 - **Android limits** found in the spike:
@@ -76,7 +76,7 @@ This work adds **measured** comparison between Android, iOS and mobile web. Each
 
 - **Slot:** one place in the UI that shows one piece of content, for example "seller name in the chat header".
 - **Marker value:** a mock value that is unique and easy to recognise, so whatever shows it on screen can be traced back to its field.
-- **Reference:** a source of truth: Figma, the copy runner, the API spec, or a PM decision.
+- **Reference:** a source of truth: Figma, the API spec, or a PM decision.
 - **Logical unit:** Android dp, iOS pt or CSS px. On phones they are roughly the same size, so all three are compared directly.
 
 ## Approaches considered
@@ -192,7 +192,7 @@ Knock-on effects are not reported separately:
 |---|---|---|
 | A marker value shows in a different slot, or not at all | Mapping | The mock |
 | Same value, different format (`Rp1.234.567` vs `1234567`, date formats) | Mapping (format) | The mock |
-| Static wording differs | Mapping (copy) | Comparing platforms, plus the copy runner if available |
+| Static wording differs | Mapping (copy) | Comparing platforms (there is no reference text for wording) |
 | Same content, different size, position or spacing | UI (`layout`) | Logical-unit measurement |
 | Same content, different colour | UI (`colour`) | Screenshot sampling |
 | Correct text that wraps, truncates or overflows differently | UI (`layout`) | Measurement |
@@ -211,9 +211,7 @@ Knock-on effects are not reported separately:
 
 **Settling an unclear case.** Change one field in the scenario and rerun that step. The slot that changes on each platform is the one fed by that field.
 
-**Static wording.** Platforms are compared with each other. When the copy runner is available, its text is the expected value for the slot. How copy runner rows are linked to slots is still open (R3).
-- **Proposal:** fuzzy-match each copy runner row to a Figma text layer, which tells us the slot. Figma's text only needs to be close to the copy, not correct.
-- **Falls back to the QA:** rows that match nothing, or match more than one layer.
+**Static wording.** Platforms are compared with each other, and there is no reference text. The copy runner is out of scope (see Non-goals), and Figma's text is never used as the expected wording.
 
 ### Backend evidence: record once, replay
 
@@ -253,8 +251,7 @@ HAR is the file format exchanged in both directions. Parity Pilot runs the mocke
 
 | Reference | Covers | Used for |
 |---|---|---|
-| Figma | Geometry, colour, the text layer's position | UI. Its text is used only to find elements and to link copy runner rows to slots, never as the expected wording. |
-| Copy runner | Wording, per language | Expected static text |
+| Figma | Geometry, colour, the text layer's position | UI. Its text is used only to find elements, never as the expected wording. |
 | API spec | Fields, types, states | Scenario generation and expected values |
 | PM decisions | Accepted differences and values | Not raising the same difference twice |
 
@@ -343,7 +340,7 @@ The spike scripts are in a session scratchpad and may be gone. The rules above a
 - The mapping and UI classes as defined above. Wording is mapping. Correct text that breaks the layout is UI.
 - Outside-in reading, because the apps are release builds.
 - Mocks are permutations of states from the API spec, served by a mocker. The repo stays mocker agnostic.
-- The copy runner is the reference for wording. Figma ideally holds the copy, but often doesn't.
+- The copy runner is out of scope, because the workflow is mock-heavy. Static wording is compared between platforms only.
 - The tool finds differences; it doesn't fix them. No design-system plug-in, no root-cause labels.
 
 **Designer's calls (please check)**
@@ -351,7 +348,6 @@ The spike scripts are in a session scratchpad and may be gone. The rules above a
 - Marker values, and changing one field to settle unclear cases.
 - Record once, replay to every platform; traffic comparison as facts; the read-only check.
 - HAR plus config commands, with manual mode as the fallback.
-- Linking copy runner rows to slots through Figma text layers.
 - The PM decisions file, with Jira links.
 - New aspects `layout` and `colour`, and a `class` field on every difference.
 - Narrowing the spacing allowance.
@@ -360,9 +356,8 @@ The spike scripts are in a session scratchpad and may be gone. The rules above a
   1. Android end to end: the scenario pass, the layered comparison phone vs phone, and the comparison against Figma
   2. iOS and web capture, once R1 and R2 report
   3. mapping with markers
-  4. the traffic pass, once R4 reports
-  5. copy runner
-  6. decisions file
+  4. the traffic pass, once R3 reports
+  5. decisions file
 
 ## Open questions and risks
 
@@ -371,14 +366,13 @@ The spike scripts are in a session scratchpad and may be gone. The rules above a
    - Android 7+ ignores user-installed CAs unless the app opts in.
    - Certificate pinning blocks interception.
 
-   Confirm which builds the existing mitmproxy setup can intercept (R4). If release builds can't be intercepted, the mapping check needs a build that trusts the proxy.
-3. **The copy runner.** How rows identify slots, how to read the workbook, and whether it is current (R3).
-4. **The API spec.** Its format and location, and how to keep the number of permutations manageable (R5).
-5. **Cross-platform tolerances.** Android vs iOS text shaping differs more than phone vs phone does. The tolerances need checking in R1 and R2.
-6. **The same API on every platform? Mostly yes (owner, 2026-12-01).** All three platforms usually call the same endpoints, so one spec generates scenarios for every platform, and one marker can be traced on all of them. Their requests do differ, including headers. Consequences:
+   Confirm which builds the existing mitmproxy setup can intercept (R3). If release builds can't be intercepted, the mapping check needs a build that trusts the proxy.
+3. **The API spec.** Its format and location, and how to keep the number of permutations manageable (R4).
+4. **Cross-platform tolerances.** Android vs iOS text shaping differs more than phone vs phone does. The tolerances need checking in R1 and R2.
+5. **The same API on every platform? Mostly yes (owner, 2026-12-01).** All three platforms usually call the same endpoints, so one spec generates scenarios for every platform, and one marker can be traced on all of them. Their requests do differ, including headers. Consequences:
    - **Replay matching:** a request matches on method, path and the parameters that select data. Headers and platform-specific parameters are ignored, so a recording from one platform can serve the others.
    - **Traffic comparison:** request differences that are expected per platform (user agent, platform or channel headers and parameters, device ids, app version) are listed in the config, the same way allowed UI differences are. They are marked, not raised.
-   - **The exceptions:** where a platform calls a different endpoint, the report states that as a traffic fact. The scenario then carries a response for each endpoint, and the markers need a field map for that platform. R4 and R5 check how common this is.
+   - **The exceptions:** where a platform calls a different endpoint, the report states that as a traffic fact. The scenario then carries a response for each endpoint, and the markers need a field map for that platform. R3 and R4 check how common this is.
 
 ## Left to the builder
 
@@ -392,7 +386,7 @@ The spike scripts are in a session scratchpad and may be gone. The rules above a
 
 - **Two kinds of pass.**
   - **Scenario pass (always).** The mocker serves the generated scenarios. This pass feeds every comparison layer: mapping, layout and colour.
-  - **Traffic pass (optional, on screens the QA picks).** The first platform runs live with recording on, and the others are served the replay. This pass adds only traffic evidence and a view with real data; no mapping differences come from it. It needs R4.
+  - **Traffic pass (optional, on screens the QA picks).** The first platform runs live with recording on, and the others are served the replay. This pass adds only traffic evidence and a view with real data; no mapping differences come from it. It needs R3.
 
   The scenario pass is built first.
 - **Who writes the differences.** On screens the QA picks for measurement, the scripts write the differences for every aspect they can measure. Claude's observations by eye are kept only for what the scripts couldn't measure, and are marked "by eye". All other steps keep today's comparison by eye, unchanged.
@@ -516,44 +510,7 @@ how to settle the page, the side-by-side table, the limits, and open
 questions.
 ```
 
-### R3. Copy runner research
-
-```
-You're in the Parity Pilot repo. First read
-docs/superpowers/specs/2026-12-01-ui-and-mapping-parity-design.md, especially
-"Mapping check" and "References".
-
-Goal: understand the copy runner, the Excel workbook that holds UI wording,
-well enough to use it as the expected text for each UI slot. Ask the QA for
-the link to one copy runner (ideally the Seller Chat / Report seller one).
-
-1. Access. Open it in Chrome through the browser tools. Don't edit anything.
-   Find a way to get the data without scraping the grid (Excel Online draws
-   the grid as an image): download as .xlsx, or another export. Note whether
-   it needs SSO and how long access lasts.
-2. Reading. Confirm the .xlsx can be read with the Python standard library
-   (zipfile + xml.etree); shared strings and merged cells are the usual traps.
-3. Structure. Sheets and columns (key, English, Indonesian, screen, element,
-   notes, status, version or date), and how a row says where its text goes:
-   a string key (like report_seller_reason_scam_subtitle in the Android
-   strings.xml), a screen and element description, a Figma link, or nothing.
-4. Placeholders. How dynamic parts are written (%s, {name}, [amount]).
-5. Currency. How to tell which row is current when wording changed; whether
-   one workbook covers a feature or many.
-6. Linking. Try the design doc's proposal on Report seller: fuzzy-match each
-   row to a Figma text layer (similarity >= 0.75) and to the app's
-   strings.xml. Report how many rows link cleanly, how many are ambiguous,
-   and how many link to nothing.
-
-Rules: copy only a small sample of the workbook into the findings file. Don't
-commit.
-
-Deliver docs/research/<date>-copy-runner.md (at most two pages): the access
-method, the structure, the linking results, and a recommendation for how
-rows map to slots.
-```
-
-### R4. Mocker and HAR research
+### R3. Mocker and HAR research
 
 ```
 You're in the Parity Pilot repo. First read
@@ -592,7 +549,7 @@ Deliver docs/research/<date>-mocker-har.md (at most two pages): what can be
 intercepted, the working command set, the replay matching rules, the gaps.
 ```
 
-### R5. Scenario generation from the API spec
+### R4. Scenario generation from the API spec
 
 ```
 You're in the Parity Pilot repo. First read
