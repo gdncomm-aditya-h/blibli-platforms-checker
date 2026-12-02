@@ -1,0 +1,35 @@
+SKILL.md
+  s_69d9c43009242d::t_2171f41ebe0d81 36-37,39-43
+docs/mock-adapter.md
+  s_69d9c43009242d::t_2b91ecc932f556 1-41
+scripts/adit_parity/cli.py
+  s_69d9c43009242d::t_b507d47bf57bdf 7,39-51,55,76-80,109-114,140-144,176
+scripts/adit_parity/config.py
+  s_69d9c43009242d::t_32b20ef1f5dcb9 6-7,33
+scripts/adit_parity/mock.py
+  s_69d9c43009242d::t_147f35783e2230 1-73
+scripts/adit_parity/preflight.py
+  s_69d9c43009242d::t_5760a16c0bac58 7,51-57,62-63,67-70
+scripts/adit_parity/render_html.py
+  s_69d9c43009242d::t_3efafdbf7f4ef7 122-125,129
+scripts/adit_parity/runner.py
+  s_69d9c43009242d::t_efa0b65021482d 10,12-14
+tests/test_mock.py
+  s_69d9c43009242d::t_c1ba03cee8e1fd 1-195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "46a7da8d4319cfc526a1d23ce840e66972479b75",
+  "prompts": {},
+  "sessions": {
+    "s_69d9c43009242d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab70b7e3-1ba5-405c-b31f-b9a72a7dc28b",
+        "model": "unknown"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
