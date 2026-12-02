@@ -78,3 +78,11 @@ Legacy step verdicts (`MATCH`, `DIFF`, `MISSING`, `BLOCKED`, `N/A`) are still pr
 Only vertical layout is compared (heights, widths, gaps, order, colour, font size); horizontal offsets are not. Element names must be unique within a structure file (use `cell.1`, `cell.2`). Traffic files keep only `method`, `url`, `status` and `response`: headers and tokens are dropped on ingest.
 
 Units: pt, dp and px are treated as the same logical unit. Position is compared as the gap between neighbours, so one moved element is one difference. Tolerances default to 1 unit and can be set in `config.json`: `"tolerances": {"size": 1, "gap": 1}`.
+
+## sources.json and correctness
+
+`<run folder>/sources.json` lists, per region, what is right: `figma` (node, version, `elements` with `w`, `h`, `font_size`, `color`, `text`), `api` (`fields`: API field -> element name), `ticket` (`elements`), `urls`, `tickets`. Two sources that give different values for the same element property are a **conflict**: the region is `UNVERIFIABLE` and both values are shown. Nothing is resolved silently.
+
+A region is judged on a step when it is on the screen. List `"steps": ["S4"]` in a region to judge it on those steps even when it is missing from the screen (that is then an `INCORRECT-UI` "missing" finding). A platform the run lists but with no structure for a step that has evidence on another platform is `BLOCKED`. Two sources are in conflict when their numbers differ by more than 0.5; a screen is judged with the config `tolerances` (1 by default), so a value between the two passes both.
+
+`run.py correctness <run folder>` writes `step.correctness = {platform: {region: result}}` into `results.json`. A result has `verdict`, `findings` (type `UI`, `MAPPING` or `DATA`, with the element, expected, actual and source), `sources`, `conflicts` and `reason`. Verdict order, worst first: `INCORRECT-MAPPING`, `INCORRECT-UI`, `BLOCKED`, `UNVERIFIABLE`, `CORRECT`. A `DATA` finding (marker not in the API response) gives `BLOCKED` unless a real mapping or UI finding exists; the reason then still says the mock did not apply to some fields. If two regions map the same API field to different elements, `analyze` and `correctness` stop with an error.

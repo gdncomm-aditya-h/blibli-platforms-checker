@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import analyze, android, artifacts, config, devices, evidence, ios, mock, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
+from . import analyze, android, artifacts, config, correctness, devices, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
 
 
 def _finalize(args) -> int:
@@ -85,6 +85,21 @@ def _analyze(args) -> int:
     return 0
 
 
+def _correctness(args) -> int:
+    tolerances = config.load_config(args.config).get("tolerances") if args.config and os.path.exists(args.config) else None
+    print(json.dumps(correctness.judge_run(args.run_dir, tolerances)))
+    return 0
+
+
+def _pick_platforms(args) -> int:
+    with open(args.ticket) as f:
+        ticket = json.load(f)
+    if not isinstance(ticket, dict):
+        raise evidence.EvidenceError("the ticket file must be a JSON object")
+    print(json.dumps(platform_picker.pick_platforms(ticket), indent=2))
+    return 0
+
+
 def _markers(args) -> int:
     print(json.dumps(mock.write_markers(args.run_dir, args.fields), indent=2))
     return 0
@@ -161,6 +176,15 @@ def main(argv: list[str]) -> int:
     p.add_argument("run_dir")
     p.add_argument("--config", default="config.json")
     p.set_defaults(func=_analyze)
+
+    p = sub.add_parser("correctness", help="judge each region on each platform against sources.json")
+    p.add_argument("run_dir")
+    p.add_argument("--config", default="config.json")
+    p.set_defaults(func=_correctness)
+
+    p = sub.add_parser("pick-platforms", help="say which platforms a ticket touches (ticket.json: title, description, labels, components)")
+    p.add_argument("ticket")
+    p.set_defaults(func=_pick_platforms)
 
     p = sub.add_parser("markers", help="write markers.json: one unique marker value per API field, for the mock")
     p.add_argument("run_dir")

@@ -55,6 +55,11 @@ section.panel>h2{margin:0 0 4px;font-size:17px}
 .none{padding:40px 8px;text-align:center;background:var(--bg);border-radius:6px;color:var(--mute)}
 .chip.cls-MAPPING{background:var(--badbg);color:var(--bad)}.chip.cls-UI{background:var(--warnbg);color:var(--warn)}.chip.cls-DATA{background:var(--infobg);color:var(--info)}
 .meas td,.meas th{padding:3px 8px;font-size:13px}.slot-bad{color:var(--bad);font-weight:600}
+.tree{overflow-x:auto}.tree svg text{font:12px system-ui,sans-serif;fill:var(--ink)}
+.node.ok rect{fill:var(--okbg);stroke:var(--ok)}.node.bad rect{fill:var(--badbg);stroke:var(--bad)}
+.node.warn rect{fill:var(--warnbg);stroke:var(--warn)}.node.info rect{fill:var(--infobg);stroke:var(--info)}
+.node.root rect{fill:var(--card);stroke:var(--line)}.tree path{fill:none;stroke:var(--mute);stroke-width:1.5}
+.why{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
 .diffs{padding-left:18px}.diffs li.bad{color:var(--bad)}.diffs li.ok{color:var(--mute)}
 .err{border:1px solid var(--bad);background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -198,6 +203,78 @@ def _data_panel(data: dict, run_dir: str) -> str:
     return _panel("data", "Data", "".join(blocks), "A marker value is unique per API field. If it shows in a different slot, that is a mapping bug. If it is not in the API response, the mock did not apply.")
 
 
+_NODE = {"CORRECT": "ok", "INCORRECT-UI": "bad", "INCORRECT-MAPPING": "bad", "UNVERIFIABLE": "warn", "BLOCKED": "info"}
+_WORST = ("INCORRECT-MAPPING", "INCORRECT-UI", "BLOCKED", "UNVERIFIABLE", "CORRECT")
+
+
+def _region_verdicts(step: dict) -> dict:
+    """{region: {platform: result}} from step['correctness'] = {platform: {region: result}}."""
+    out = {}
+    for platform, regions in (step.get("correctness") or {}).items():
+        for region, res in regions.items():
+            out.setdefault(region, {})[platform] = res
+    return out
+
+
+def _tree_svg(step: dict) -> str:
+    regions = _region_verdicts(step)
+    names = sorted(regions)
+    w = max(260, 150 * len(names) + 10)
+    root_x = w / 2 - 60
+    parts = [f'<svg viewBox="0 0 {w} 150" width="{w}" role="img" aria-label="Regions of step {_e(step["id"])}">',
+             f'<g class="node root"><rect x="{root_x}" y="6" width="120" height="36" rx="8"/>'
+             f'<text x="{w / 2}" y="28" text-anchor="middle">{_e(step["id"])}</text></g>']
+    for i, name in enumerate(names):
+        x = 10 + i * 150
+        worst = next((v for v in _WORST if any(r["verdict"] == v for r in regions[name].values())), "UNVERIFIABLE")
+        label = ", ".join(f"{p} {regions[name][p]['verdict']}" for p in sorted(regions[name]))
+        parts.append(f'<path d="M{w / 2} 42 V70 H{x + 65} V90"/>'
+                     f'<g class="node {_NODE[worst]}"><title>{_e(label)}</title><rect x="{x}" y="90" width="130" height="44" rx="8"/>'
+                     f'<text x="{x + 65}" y="110" text-anchor="middle">{_e(name[:18])}</text>'
+                     f'<text x="{x + 65}" y="126" text-anchor="middle">{_e(worst.lower())}</text></g>')
+    return "".join(parts) + "</svg>"
+
+
+def _regions_panel(data: dict, run_dir: str) -> str:
+    blocks = [f'<h3>{_e(s["id"])} · {_e(s["action"])}</h3><div class="tree">{_tree_svg(s)}</div>'
+              for s in data.get("steps", []) if s.get("correctness")]
+    if not blocks:
+        return _panel("regions", "Region diagram", "<p>No region verdicts. Run <code>correctness</code> to fill this panel.</p>")
+    return _panel("regions", "Region diagram", "".join(blocks), "Each box is a region of the screen, coloured by its worst verdict across platforms. Hover for each platform.")
+
+
+def _finding_text(f: dict) -> str:
+    unit = f" {f['unit']}" if f.get("unit") else ""
+    src = ", ".join(f.get("source") or []) or "the source"
+    if f.get("property") == "present":
+        return f"{f['element']} is missing; {src} says it is on the screen"
+    return f"{f['element']} {f['property']}: found {f.get('actual')}{unit}, {src} says {f.get('expected')}{unit}"
+
+
+def _sources_panel(data: dict, run_dir: str) -> str:
+    rows = ""
+    for step in data.get("steps", []):
+        for region, per in sorted(_region_verdicts(step).items()):
+            labels = sorted({s for res in per.values() for s in res.get("sources", [])})
+            cells = "".join(f'<div>{_e(p)} {_chip(per[p]["verdict"])}</div>' for p in sorted(per))
+            why = []
+            for p in sorted(per):
+                res = per[p]
+                if res.get("reason"):
+                    why.append(f"{p}: {res['reason']}")
+                why += [f"{p}: {_finding_text(f)}" for f in res.get("findings", [])]
+                why += [f"{p}: {c['element']} {c['property']}: " + " vs ".join(f"{k} {v}" for k, v in c["values"].items())
+                        for c in res.get("conflicts", [])]
+            why_html = '<ul class="why">' + "".join(f"<li>{_e(w)}</li>" for w in dict.fromkeys(why)) + "</ul>" if why else "-"
+            rows += (f'<tr><td>{_e(step["id"])}</td><td>{_e(region)}</td><td>{_e("; ".join(labels) or "none found")}</td>'
+                     f'<td>{cells}</td><td>{why_html}</td></tr>')
+    if not rows:
+        return _panel("sources", "Sources", "<p>No source verdicts. Fill <code>sources.json</code> and run <code>correctness</code>.</p>")
+    table = ('<table><thead><tr><th>Step</th><th>Region</th><th>Sources used</th><th>Verdict</th><th>Why</th></tr></thead>'
+             f'<tbody>{rows}</tbody></table>')
+    return _panel("sources", "Sources", table, "What each verdict was judged against. Sources that disagree are listed, not resolved.")
+
+
 def _evidence_panel(data: dict, run_dir: str) -> str:
     videos = [p for p in data.get("platforms", {}) if os.path.exists(os.path.join(run_dir, "report", "video", f"{p}.mp4"))]
     if not videos:
@@ -209,7 +286,9 @@ def _evidence_panel(data: dict, run_dir: str) -> str:
 PANELS = (
     ("summary", "Summary", lambda d, r: _summary_panel(d)),
     ("compare", "Compare", _compare_panel),
+    ("regions", "Region diagram", _regions_panel),
     ("data", "Data", _data_panel),
+    ("sources", "Sources", _sources_panel),
     ("evidence", "Evidence", _evidence_panel),
 )
 

@@ -131,7 +131,9 @@ def analyze_run(run_dir: str, tolerances: dict | None = None) -> dict:
     path = os.path.join(run_dir, "results.json")
     data = results.load(path)
     markers = _read_json(os.path.join(run_dir, "markers.json"))
-    expected = _read_json(os.path.join(run_dir, "expected.json"))
+    from . import sources
+
+    expected = dict(sources.expected_mapping(sources.load(run_dir)), **_read_json(os.path.join(run_dir, "expected.json")))
     totals = {"MAPPING": 0, "DATA": 0, "UI": 0}
     for step in data.get("steps", []):
         structs, traffic = {}, {}
