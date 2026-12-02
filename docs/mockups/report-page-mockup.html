@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parity Pilot report mockup</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#5b6577;--line:#e2e6ee;--accent:#2563eb;
+  --ok:#157f4b;--okbg:#e3f5ec;--bad:#b42318;--badbg:#fdeceb;--warn:#9a6700;--warnbg:#fff4d6;
+  --info:#5b3fc4;--infobg:#efeafc;--cache:#0e7490;--cachebg:#dff3f8;
+}
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#12151c;--card:#1b1f29;--ink:#e8ebf2;--mute:#9aa4b8;--line:#2d3342;--accent:#6b9bff;
+  --ok:#5fd39a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c14e;--warnbg:#3a2f10;
+  --info:#b7a3ff;--infobg:#2a2250;--cache:#6dd3ea;--cachebg:#10303a;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --bg:#12151c;--card:#1b1f29;--ink:#e8ebf2;--mute:#9aa4b8;--line:#2d3342;--accent:#6b9bff;
+  --ok:#5fd39a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c14e;--warnbg:#3a2f10;
+  --info:#b7a3ff;--infobg:#2a2250;--cache:#6dd3ea;--cachebg:#10303a;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;gap:16px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer;font:inherit}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.mock-note{margin-left:auto;font-size:12px;color:var(--mute)}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:20px}
+nav.side{position:sticky;top:64px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.side a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav.side a:hover{background:var(--line)}
+main{min-width:0}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+section.panel>h2{margin:0 0 4px;font-size:17px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:13px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-ok{background:var(--okbg);color:var(--ok)}
+.c-bad{background:var(--badbg);color:var(--bad)}
+.c-warn{background:var(--warnbg);color:var(--warn)}
+.c-info{background:var(--infobg);color:var(--info)}
+.c-cache{background:var(--cachebg);color:var(--cache)}
+.c-mute{background:var(--line);color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+code{font:12.5px ui-monospace,Menlo,monospace;background:var(--line);padding:1px 5px;border-radius:4px}
+mark{background:var(--warnbg);color:var(--warn);padding:0 3px;border-radius:3px;font-weight:600}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.steps button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pcol{border:1px solid var(--line);border-radius:10px;padding:10px}
+.pcol h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:12.5px;min-height:230px;position:relative}
+.phone .bar{height:6px;width:40%;background:var(--line);border-radius:3px;margin:0 auto 10px}
+.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+.row.hit{background:var(--badbg);border-radius:4px;padding:4px 6px;margin:2px -6px;border-bottom:0}
+.btn{margin-top:12px;border-radius:8px;background:var(--accent);color:#fff;text-align:center;padding:0 10px;display:flex;align-items:center;justify-content:center}
+.meas{font-size:12px;color:var(--mute);margin-top:8px}
+.diff{border-left:4px solid var(--bad);background:var(--badbg);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.diff.ui{border-color:var(--warn);background:var(--warnbg)}
+.diff small{display:block;color:var(--mute)}
+svg text{font:12px system-ui,sans-serif;fill:var(--ink)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.note textarea{width:100%;min-height:54px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font:inherit}
+.note select,.btn2{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.btn2.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.note .h{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shot{border:1px dashed var(--line);border-radius:8px;height:90px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px;text-align:center;padding:4px}
+.hide{display:none}
+.filters{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:static;flex-direction:row;flex-wrap:wrap}.plat{grid-template-columns:1fr}}
+@media print{header.top,nav.side,.btn2,.steps{display:none}.layout{display:block}section.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Parity Pilot</h1>
+  <div class="seg" role="group" aria-label="Page">
+    <button id="vHome" aria-pressed="false">Runs home</button>
+    <button id="vRun" aria-pressed="true">Run page</button>
+  </div>
+  <button class="btn2" id="theme" type="button"></button>
+  <span class="mock-note">MOCKUP. All data is synthetic. Real pages are generated from <code>report-data.json</code>.</span>
+</header>
+
+<!-- ============ RUNS HOME ============ -->
+<div id="home" class="layout hide" style="display:block;max-width:1100px">
+  <section class="panel">
+    <h2>All runs</h2>
+    <p class="sub">One row per run, rebuilt after every run from each run's <code>report-data.json</code>.</p>
+    <div class="stats">
+      <div class="stat"><b>4</b>runs</div>
+      <div class="stat"><b>2</b>runs with diffs</div>
+      <div class="stat"><b>3</b>open decisions</div>
+      <div class="stat"><b>11</b>cached regions</div>
+    </div>
+    <div class="filters">
+      <label>Verdict <select id="fv"><option value="">all</option><option>diff</option><option>clean</option></select></label>
+      <label>Platform <select id="fp"><option value="">all</option><option>iOS</option><option>Android</option><option>Web</option></select></label>
+    </div>
+    <table id="runs"><thead><tr><th>Ticket</th><th>Title</th><th>Date</th><th>Builds</th><th>Platforms</th><th>Result</th><th>Cache</th></tr></thead><tbody></tbody></table>
+    <h2 style="margin-top:22px">Decision log</h2>
+    <p class="sub">Read from <code>decisions.json</code>. A decided difference is not raised again.</p>
+    <table><thead><tr><th>Region</th><th>Difference</th><th>Decision</th><th>By</th></tr></thead><tbody>
+      <tr><td>promo</td><td>Web button 44px vs 48 on mobile</td><td><span class="chip c-ok">Accepted</span> platform convention</td><td>PM, 2026-11-28</td></tr>
+      <tr><td>summary</td><td>Total label wording iOS vs Android</td><td><span class="chip c-warn">Needs decision</span></td><td>-</td></tr>
+    </tbody></table>
+  </section>
+</div>
+
+<!-- ============ RUN PAGE ============ -->
+<div id="run" class="layout">
+  <nav class="side" aria-label="Panels">
+    <a href="#p-summary">Summary</a><a href="#p-compare">Compare</a><a href="#p-regions">Region diagram</a>
+    <a href="#p-data">Data</a><a href="#p-sources">Sources</a><a href="#p-notes">Notes and decisions</a><a href="#p-evidence">Evidence</a>
+  </nav>
+  <main>
+    <section class="panel" id="p-summary">
+      <h2>IOS-12345 &middot; Promo code field in checkout</h2>
+      <p class="sub">Run 2026-12-02 14:10 &middot; staging &middot; dummy ticket, not Jira</p>
+      <div class="stats">
+        <div class="stat"><b style="color:var(--ok)">3</b>MATCH</div>
+        <div class="stat"><b style="color:var(--bad)">1</b>PLATFORM DIFF</div>
+        <div class="stat"><b style="color:var(--warn)">1</b>BLIND (low confidence)</div>
+        <div class="stat"><b style="color:var(--cache)">3 of 6</b>regions from cache</div>
+      </div>
+      <dl class="kv">
+        <dt>Platforms</dt><dd>iOS, Android, Web <span class="chip c-mute">picked from ticket labels</span></dd>
+        <dt>Builds</dt><dd>iOS 15.2.0 (4821) &middot; Android 15.2.0 (9120) &middot; Web 2026-12-01</dd>
+        <dt>Mock</dt><dd><span class="chip c-ok">active</span> iOS &nbsp;<span class="chip c-ok">active</span> Android &nbsp;<span class="chip c-ok">active</span> Web</dd>
+        <dt>Scope named by QA</dt><dd>region <code>promo</code> (other regions reused from cache where fresh)</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="p-compare">
+      <h2>Compare</h2>
+      <p class="sub">Same step, same state, side by side. Sizes in logical units (pt, dp, px). Differences are labelled <span class="chip c-bad">MAPPING</span> or <span class="chip c-warn">UI</span>.</p>
+      <div class="steps" id="steps"></div>
+      <div class="plat" id="plat"></div>
+      <div id="diffs"></div>
+    </section>
+
+    <section class="panel" id="p-regions">
+      <h2>Region diagram</h2>
+      <p class="sub">The checkout screen as a tree of regions, coloured by verdict. Click a region to see its detail.</p>
+      <svg id="tree" viewBox="0 0 760 250" width="100%" role="img" aria-label="Region tree"></svg>
+      <div class="legend">
+        <span class="chip c-ok">CORRECT / MATCH</span><span class="chip c-bad">PLATFORM DIFF</span>
+        <span class="chip c-warn">UNVERIFIABLE</span><span class="chip c-cache">served from cache</span>
+      </div>
+      <div id="regionDetail" class="diff ui" style="border-color:var(--line);background:var(--bg);margin-top:12px">Click a region.</div>
+    </section>
+
+    <section class="panel" id="p-data">
+      <h2>Data</h2>
+      <p class="sub">Response per platform for step 4. Marker values come from the mock, so a value in the wrong slot is provable.</p>
+      <table>
+        <thead><tr><th>Field</th><th>Mock value</th><th>iOS slot</th><th>Android slot</th><th>Web slot</th></tr></thead>
+        <tbody>
+          <tr><td><code>promo.code</code></td><td><mark>MK-code-001</mark></td><td>Promo input</td><td>Promo input</td><td>Promo input</td></tr>
+          <tr><td><code>promo.discountAmount</code></td><td><mark>MK-disc-002</mark></td><td>Discount row</td><td><span class="chip c-bad">Shipping fee row</span></td><td>Discount row</td></tr>
+          <tr><td><code>promo.label</code></td><td><mark>MK-lbl-003</mark></td><td>Discount row</td><td>Discount row</td><td>Discount row</td></tr>
+        </tbody>
+      </table>
+      <p class="sub" style="margin-top:10px">Raw traffic: <a href="#">ios-S4.json</a> &middot; <a href="#">android-S4.json</a> &middot; <a href="#">web-S4.json</a></p>
+    </section>
+
+    <section class="panel" id="p-sources">
+      <h2>Sources</h2>
+      <p class="sub">What each verdict was judged against. Conflicts go to QA; nothing is resolved silently.</p>
+      <table>
+        <thead><tr><th>Region</th><th>Source</th><th>Version</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>promo</td><td>Figma node <code>4821:77</code></td><td>v12, 2026-11-28</td><td><span class="chip c-ok">iOS, Web match</span> <span class="chip c-bad">Android differs</span></td></tr>
+          <tr><td>promo</td><td>API spec <code>POST /v2/cart/promo</code> &rarr; <code>discountAmount</code></td><td>2026-11-20</td><td><span class="chip c-bad">Android maps to wrong slot</span></td></tr>
+          <tr><td>summary</td><td>none found</td><td>-</td><td><span class="chip c-warn">UNVERIFIABLE</span> blind compare, low confidence</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="p-notes">
+      <h2>Notes and decisions</h2>
+      <p class="sub">Saved in this browser. Use Export to write <code>decisions.json</code> for the next run. <span id="saved" class="chip c-mute">no changes</span></p>
+      <div id="notes"></div>
+      <button class="btn2 primary" id="export">Export decisions</button>
+    </section>
+
+    <section class="panel" id="p-evidence">
+      <h2>Evidence</h2>
+      <p class="sub">Full screenshots and recordings. Files sit next to this page in <code>shots/</code> and <code>video/</code>.</p>
+      <div class="shots">
+        <div class="shot">ios-S4.png</div><div class="shot">android-S4.png</div><div class="shot">web-S4.png</div>
+        <div class="shot">ios-S4 crop</div><div class="shot">android-S4 crop</div><div class="shot">run-recording.mp4</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DATA={
+  runs:[
+    {t:"IOS-12345",n:"Promo code field in checkout",d:"2026-12-02",b:"i 4821 / a 9120 / w 12-01",p:["iOS","Android","Web"],r:"diff",txt:"3 match, 1 diff, 1 blind",c:"3 of 6"},
+    {t:"IOS-12301",n:"Address book empty state",d:"2026-12-01",b:"i 4790 / a 9088 / w 11-30",p:["iOS","Android"],r:"clean",txt:"4 match",c:"0 of 4"},
+    {t:"IOS-12288",n:"Order history filter",d:"2026-11-29",b:"i 4766 / a 9051 / w 11-28",p:["iOS","Android","Web"],r:"diff",txt:"2 match, 2 diff",c:"5 of 7"},
+    {t:"IOS-12190",n:"Wishlist share sheet",d:"2026-11-27",b:"i 4740 / a 9030",p:["iOS","Android"],r:"clean",txt:"3 match",c:"3 of 3"}],
+  steps:[
+    {id:"S1",n:"Open cart",v:"MATCH"},{id:"S2",n:"Go to checkout",v:"MATCH"},{id:"S3",n:"Enter address",v:"MATCH"},
+    {id:"S4",n:"Apply promo code",v:"DIFF"},{id:"S5",n:"Review totals",v:"BLIND"},{id:"S6",n:"Pay",v:"MATCH"}],
+  s4:{
+    ios:{rows:[["Subtotal","Rp 250.000"],["Shipping","Rp 15.000"],["Discount MK-lbl-003","- Rp 25.000"]],btn:"Apply",h:"48 pt",w:"343 pt"},
+    android:{rows:[["Subtotal","Rp 250.000"],["Shipping","- Rp 25.000"],["Discount MK-lbl-003","Rp 0"]],btn:"Apply",h:"48 dp",w:"343 dp",hit:1},
+    web:{rows:[["Subtotal","Rp 250.000"],["Shipping","Rp 15.000"],["Discount MK-lbl-003","- Rp 25.000"]],btn:"Apply",h:"44 px",w:"343 px"}},
+  regions:[
+    {k:"checkout",n:"Checkout",p:null,v:"ok",x:330,y:10},
+    {k:"address",n:"Address",p:"checkout",v:"ok",cache:1,x:20,y:110},
+    {k:"shipping",n:"Shipping",p:"checkout",v:"ok",cache:1,x:170,y:110},
+    {k:"promo",n:"Promo (new)",p:"checkout",v:"bad",x:320,y:110},
+    {k:"payment",n:"Payment",p:"checkout",v:"ok",cache:1,x:470,y:110},
+    {k:"summary",n:"Summary",p:"checkout",v:"warn",x:620,y:110},
+    {k:"field",n:"Promo input",p:"promo",v:"ok",x:240,y:200},
+    {k:"discount",n:"Discount row",p:"promo",v:"bad",x:400,y:200}],
+  detail:{
+    checkout:"Checkout screen. 5 child regions.",
+    address:"CORRECT on all platforms. Reused from cache: iOS build 4821, observed 2026-12-01.",
+    shipping:"CORRECT on all platforms. Reused from cache: observed 2026-12-01.",
+    promo:"New region from this ticket. Android: INCORRECT-MAPPING. iOS and Web: CORRECT.",
+    payment:"CORRECT on all platforms. Reused from cache: observed 2026-12-01.",
+    summary:"UNVERIFIABLE. No Figma node or spec for the totals block. Compared blind, low confidence.",
+    field:"CORRECT on all platforms. Height differs by platform convention (accepted by PM, 2026-11-28).",
+    discount:"Android shows the discount value in the Shipping row and Rp 0 in the Discount row. Marker MK-disc-002 is in the wrong slot."}
+};
+const $=s=>document.querySelector(s);
+// theme toggle: explicit choice wins, else follow the OS; remembered if storage works
+(function(){
+  const root=document.documentElement,btn=$('#theme');
+  let t=null;try{t=localStorage.getItem('pp-theme')}catch(e){}
+  // read what the CSS actually applies, so the label can never disagree with the page
+  const cur=()=>getComputedStyle(root).colorScheme.includes('dark')?'dark':'light';
+  const paint=()=>{const d=cur()==='dark';btn.textContent=d?'☀ Light':'☾ Dark';btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');};
+  if(t==='light'||t==='dark')root.dataset.theme=t;
+  btn.onclick=()=>{const n=cur()==='dark'?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('pp-theme',n)}catch(e){}paint();};
+  paint();
+})();
+// view switch
+function view(v){$('#home').style.display=v==='home'?'block':'none';$('#run').style.display=v==='run'?'grid':'none';
+  $('#vHome').setAttribute('aria-pressed',v==='home');$('#vRun').setAttribute('aria-pressed',v==='run');}
+$('#vHome').onclick=()=>view('home');$('#vRun').onclick=()=>view('run');view('run');
+// runs table
+function drawRuns(){
+  const fv=$('#fv').value,fp=$('#fp').value;
+  $('#runs tbody').innerHTML=DATA.runs.filter(r=>(!fv||r.r===fv)&&(!fp||r.p.includes(fp))).map(r=>
+   `<tr><td><a href="#" onclick="view('run');return false">${r.t}</a></td><td>${r.n}</td><td>${r.d}</td><td>${r.b}</td><td>${r.p.join(", ")}</td>
+    <td><span class="chip ${r.r==='clean'?'c-ok':'c-bad'}">${r.txt}</span></td><td><span class="chip c-cache">${r.c}</span></td></tr>`).join("");}
+$('#fv').onchange=$('#fp').onchange=drawRuns;drawRuns();
+// steps + compare
+const vc={MATCH:"c-ok",DIFF:"c-bad",BLIND:"c-warn"};
+function drawStep(id){
+  document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  if(id!=="S4"){
+    $('#plat').innerHTML=["iOS","Android","Web"].map(p=>`<div class="pcol"><h3>${p}<span class="chip ${id==='S5'?'c-warn':'c-ok'}">${id==='S5'?'BLIND':'MATCH'}</span></h3>
+      <div class="phone"><div class="bar"></div><div class="row"><span>${DATA.steps.find(s=>s.id===id).n}</span><span>same on all</span></div></div></div>`).join("");
+    $('#diffs').innerHTML=id==='S5'?`<div class="diff ui"><b>No source for this region.</b> Compared blind between platforms. Low confidence. <small>Needs a PM decision or a Figma node.</small></div>`:`<p class="sub" style="margin-top:12px">No differences.</p>`;
+    return;}
+  $('#plat').innerHTML=[["iOS","ios"],["Android","android"],["Web","web"]].map(([lab,k])=>{const d=DATA.s4[k];
+    return `<div class="pcol"><h3>${lab}<span class="chip ${d.hit?'c-bad':'c-ok'}">${d.hit?'INCORRECT':'CORRECT'}</span></h3>
+    <div class="phone"><div class="bar"></div>${d.rows.map((r,i)=>`<div class="row ${d.hit&&i>0?'hit':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}
+    <div class="btn" style="height:${parseInt(d.h)*0.75}px">${d.btn}</div>
+    <div class="meas">button ${d.w} &times; ${d.h}</div></div></div>`}).join("");
+  $('#diffs').innerHTML=`
+   <div class="diff"><span class="chip c-bad">MAPPING</span> <b>Android: discount shown in the Shipping row</b>
+     <small>Marker <code>MK-disc-002</code> found in slot <code>shipping.fee</code>, expected <code>discount.amount</code>. Evidence: android-S4 crop, android-S4.json. Judged against API spec and Figma 4821:77.</small></div>
+   <div class="diff ui"><span class="chip c-warn">UI</span> <b>Promo button height 48 pt / 48 dp / 44 px</b>
+     <small>Same content, measured in logical units. Matches decision from 2026-11-28: accepted, platform convention. Not raised.</small></div>`;}
+$('#steps').innerHTML=DATA.steps.map(s=>`<button data-id="${s.id}" aria-pressed="false">${s.id} ${s.n} <span class="chip ${vc[s.v]}">${s.v}</span></button>`).join("");
+document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>drawStep(b.dataset.id));drawStep("S4");
+// region tree
+(function(){
+  const P={ok:["var(--okbg)","var(--ok)"],bad:["var(--badbg)","var(--bad)"],warn:["var(--warnbg)","var(--warn)"]},W=130,H=44;let s="";
+  DATA.regions.forEach(r=>{if(r.p){const p=DATA.regions.find(x=>x.k===r.p);
+    s+=`<path d="M${p.x+W/2} ${p.y+H} V${(p.y+H+r.y)/2} H${r.x+W/2} V${r.y}" fill="none" stroke="#8892a6" stroke-width="1.5"/>`;}});
+  DATA.regions.forEach(r=>{const c=P[r.v];
+    s+=`<g class="reg" data-k="${r.k}" style="cursor:pointer" tabindex="0"><rect x="${r.x}" y="${r.y}" width="${W}" height="${H}" rx="8" style="fill:${c[0]};stroke:${c[1]}" stroke-width="1.6"/>
+    <text x="${r.x+W/2}" y="${r.y+20}" text-anchor="middle" style="font-weight:600">${r.n}</text>
+    <text x="${r.x+W/2}" y="${r.y+36}" text-anchor="middle" style="font-size:11px;fill:${r.cache?'var(--cache)':c[1]}">${r.cache?'cached':{ok:'correct',bad:'diff',warn:'unverifiable'}[r.v]}</text></g>`;});
+  $('#tree').innerHTML=s;
+  document.querySelectorAll('.reg').forEach(g=>{const f=()=>{$('#regionDetail').innerHTML='<b>'+DATA.regions.find(x=>x.k===g.dataset.k).n+'.</b> '+DATA.detail[g.dataset.k]};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()};});
+})();
+// notes (localStorage, guarded)
+const NOTES=[{id:"n1",t:"Android: discount in Shipping row",cls:"MAPPING",d:"Raise bug"},{id:"n2",t:"Promo button height 48 / 48 / 44",cls:"UI",d:"Accepted"},{id:"n3",t:"Summary totals: no source of truth",cls:"BLIND",d:"Needs decision"}];
+let store={};try{store=JSON.parse(localStorage.getItem('pp-mock')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('pp-mock',JSON.stringify(store))}catch(e){}
+  $('#saved').className='chip c-warn';$('#saved').textContent='unsaved to file: export';}
+$('#notes').innerHTML=NOTES.map(n=>`<div class="note"><div class="h"><span><span class="chip ${n.cls==='MAPPING'?'c-bad':n.cls==='UI'?'c-warn':'c-info'}">${n.cls}</span> ${n.t}</span>
+  <select data-id="${n.id}">${["Raise bug","Accepted","Needs decision","Won't fix"].map(o=>`<option ${((store[n.id]||{}).d||n.d)===o?'selected':''}>${o}</option>`).join("")}</select></div>
+  <textarea data-id="${n.id}" placeholder="Note for Dev / PM">${(store[n.id]||{}).t||''}</textarea></div>`).join("");
+document.querySelectorAll('#notes select').forEach(e=>e.onchange=()=>{(store[e.dataset.id]=store[e.dataset.id]||{}).d=e.value;save()});
+document.querySelectorAll('#notes textarea').forEach(e=>e.oninput=()=>{(store[e.dataset.id]=store[e.dataset.id]||{}).t=e.value;save()});
+$('#export').onclick=()=>{const out=NOTES.map(n=>({difference:n.t,class:n.cls,decision:(store[n.id]||{}).d||n.d,note:(store[n.id]||{}).t||''}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='decisions.json';a.click();
+  $('#saved').className='chip c-ok';$('#saved').textContent='exported';};
+</script>
+</body>
+</html>
