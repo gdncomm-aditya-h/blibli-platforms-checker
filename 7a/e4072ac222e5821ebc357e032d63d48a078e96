@@ -1,0 +1,51 @@
+README.md
+  s_69d9c43009242d::t_059c441fdb67c7 3,5,7-12,18-19,21-24,28-35,41-43,46,48,58-59,61-63,68-80,83,87-94,100-103,107,109
+SKILL.md
+  s_69d9c43009242d::t_2a1ac0d3b7713c 3
+docs/architecture.html
+  s_69d9c43009242d::t_b2d24233b3ec2b 75-213
+docs/demo-script.md
+  s_69d9c43009242d::t_83bf3e9a8a8f3f 10,18-21
+docs/superpowers/plans/2026-12-02-parity-pilot-improvement-plan.md
+  s_69d9c43009242d::t_7e743a76896c49 349
+examples/sample-run/markers.json
+  s_69d9c43009242d::t_740e542d7260ae 1-4
+examples/sample-run/report-data.json
+  s_69d9c43009242d::t_a7a3bb8c650cb6 1-679
+examples/sample-run/report.md
+  s_69d9c43009242d::t_6d81e1384b036e 3-4,7-8,17,19,33,35
+examples/sample-run/report/index.html
+  s_69d9c43009242d::t_bf00d63601ad84 1-92
+examples/sample-run/results.json
+  s_69d9c43009242d::t_1cb433f852fef0 228-330,333-557,675-676
+examples/sample-run/sources.json
+  s_69d9c43009242d::t_6cb3292d104627 1-26
+examples/sample-run/structure/android-S4.json
+  s_69d9c43009242d::t_ee44223fb344f9 1-44
+examples/sample-run/structure/ios-S4.json
+  s_69d9c43009242d::t_fdc4d66678e6c7 1-44
+examples/sample-run/structure/web-S4.json
+  s_69d9c43009242d::t_2dc98a403fec13 1-44
+examples/sample-run/traffic/android-S4.json
+  s_69d9c43009242d::t_2aa4449f56f0a5 1-13
+examples/sample-run/traffic/ios-S4.json
+  s_69d9c43009242d::t_610dcacc27a402 1-13
+examples/sample-run/traffic/web-S4.json
+  s_69d9c43009242d::t_be27060d685e94 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "7ae4072ac222e5821ebc357e032d63d48a078e96",
+  "prompts": {},
+  "sessions": {
+    "s_69d9c43009242d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab70b7e3-1ba5-405c-b31f-b9a72a7dc28b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
