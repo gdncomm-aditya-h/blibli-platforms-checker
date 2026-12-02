@@ -10,7 +10,7 @@ import re
 import urllib.parse
 import zipfile
 
-from . import report_data
+from . import analyze, report_data
 from . import results as results_mod
 
 CSS = """
@@ -53,6 +53,8 @@ section.panel>h2{margin:0 0 4px;font-size:17px}
 .cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}.col h4{margin:8px 0}
 .col img,.col video{max-width:100%;border:1px solid var(--line);border-radius:6px}
 .none{padding:40px 8px;text-align:center;background:var(--bg);border-radius:6px;color:var(--mute)}
+.chip.cls-MAPPING{background:var(--badbg);color:var(--bad)}.chip.cls-UI{background:var(--warnbg);color:var(--warn)}.chip.cls-DATA{background:var(--infobg);color:var(--info)}
+.meas td,.meas th{padding:3px 8px;font-size:13px}.slot-bad{color:var(--bad);font-weight:600}
 .diffs{padding-left:18px}.diffs li.bad{color:var(--bad)}.diffs li.ok{color:var(--mute)}
 .err{border:1px solid var(--bad);background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -152,16 +154,48 @@ def _step_html(step: dict, run_dir: str) -> str:
         for d in step["diffs"]:
             cls = "ok" if d.get("allowed") else "bad"
             note = " (allowed)" if d.get("allowed") else ""
-            out.append(f'<li class="{cls}"><b>{_e(d["aspect"])}</b>{note}: {_e(d["detail"])}</li>')
+            klass = f'<span class="chip cls-{_slug(d["class"])}">{_e(d["class"])}</span> ' if d.get("class") else ""
+            out.append(f'<li class="{cls}">{klass}<b>{_e(d["aspect"])}</b>{note}: {_e(d["detail"])}</li>')
         out.append("</ul>")
+    if step.get("measures"):
+        out.append(_measures_html(step["measures"]))
     out.append("</section>")
     return "".join(out)
+
+
+def _measures_html(measures: dict) -> str:
+    platforms = sorted({p for per in measures.values() for p in per})
+    head = "".join(f"<th>{_e(p)}</th>" for p in platforms)
+    rows = "".join("<tr><td>" + _e(name) + "</td>" + "".join(
+        f"<td>{_e(analyze.fmt_number(per[p]['w']))} × {_e(analyze.fmt_number(per[p]['h']))} {_e(per[p]['unit'])}</td>" if p in per else "<td>-</td>" for p in platforms)
+        + "</tr>" for name, per in sorted(measures.items()))
+    return f'<table class="meas"><thead><tr><th>Element (w × h)</th>{head}</tr></thead><tbody>{rows}</tbody></table>'
 
 
 def _compare_panel(data: dict, run_dir: str) -> str:
     steps = data.get("steps", [])
     body = "".join(_step_html(s, run_dir) for s in steps) if steps else "<p>No steps were run.</p>"
     return _panel("compare", "Compare", body, "Same step on every applicable platform, with the screenshot and what was seen.")
+
+
+def _data_panel(data: dict, run_dir: str) -> str:
+    blocks = []
+    for step in data.get("steps", []):
+        rows = step.get("mapping")
+        if not rows:
+            continue
+        body = ""
+        for row in rows:
+            ok = row["expected"] in row["slots"]
+            slots = ", ".join(row["slots"]) or "not on screen"
+            seen = {True: "yes", False: "NO", None: "-"}[row.get("in_traffic")]
+            body += (f'<tr><td>{_e(row["platform"])}</td><td><code>{_e(row["field"])}</code></td><td>{_e(row["marker"])}</td>'
+                     f'<td>{_e(row["expected"])}</td><td class="{"" if ok else "slot-bad"}">{_e(slots)}</td><td>{_e(seen)}</td></tr>')
+        blocks.append(f'<h3>{_e(step["id"])} · {_e(step["action"])}</h3><table><thead><tr><th>Platform</th><th>API field</th><th>Marker</th>'
+                      f'<th>Expected slot</th><th>Shown in</th><th>In API response</th></tr></thead><tbody>{body}</tbody></table>')
+    if not blocks:
+        return _panel("data", "Data", "<p>No marker evidence. Run <code>ingest</code> and <code>analyze</code> to fill this panel.</p>")
+    return _panel("data", "Data", "".join(blocks), "A marker value is unique per API field. If it shows in a different slot, that is a mapping bug. If it is not in the API response, the mock did not apply.")
 
 
 def _evidence_panel(data: dict, run_dir: str) -> str:
@@ -175,6 +209,7 @@ def _evidence_panel(data: dict, run_dir: str) -> str:
 PANELS = (
     ("summary", "Summary", lambda d, r: _summary_panel(d)),
     ("compare", "Compare", _compare_panel),
+    ("data", "Data", _data_panel),
     ("evidence", "Evidence", _evidence_panel),
 )
 

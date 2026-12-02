@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import android, artifacts, config, devices, ios, mock, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
+from . import analyze, android, artifacts, config, devices, evidence, ios, mock, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
 
 
 def _finalize(args) -> int:
@@ -73,6 +73,18 @@ def _report(args) -> int:
     return 0
 
 
+def _ingest(args) -> int:
+    print(evidence.ingest(args.run_dir, args.kind, args.platform, args.step, args.file))
+    return 0
+
+
+def _analyze(args) -> int:
+    tolerances = config.load_config(args.config).get("tolerances") if args.config and os.path.exists(args.config) else None
+    totals = analyze.analyze_run(args.run_dir, tolerances)
+    print(json.dumps(totals))
+    return 0
+
+
 def _markers(args) -> int:
     print(json.dumps(mock.write_markers(args.run_dir, args.fields), indent=2))
     return 0
@@ -137,6 +149,19 @@ def main(argv: list[str]) -> int:
     p.add_argument("--runs-root", help="also rebuild <runs-root>/index.html, the list of all runs")
     p.set_defaults(func=_report)
 
+    p = sub.add_parser("ingest", help="check and store a traffic or UI-structure file for one platform and step")
+    p.add_argument("kind", choices=evidence.KINDS)
+    p.add_argument("run_dir")
+    p.add_argument("platform", choices=evidence.PLATFORMS)
+    p.add_argument("step")
+    p.add_argument("file")
+    p.set_defaults(func=_ingest)
+
+    p = sub.add_parser("analyze", help="sort differences into MAPPING, DATA and UI from the stored evidence")
+    p.add_argument("run_dir")
+    p.add_argument("--config", default="config.json")
+    p.set_defaults(func=_analyze)
+
     p = sub.add_parser("markers", help="write markers.json: one unique marker value per API field, for the mock")
     p.add_argument("run_dir")
     p.add_argument("--fields", nargs="+", required=True, help="API field names, for example promo.discountAmount")
@@ -189,6 +214,6 @@ def main(argv: list[str]) -> int:
     try:
         return args.func(args)
     except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
-            runner.CommandError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
+            runner.CommandError, evidence.EvidenceError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"error: {exc}")
         return 2

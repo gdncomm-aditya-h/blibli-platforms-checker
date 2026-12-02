@@ -25,7 +25,10 @@ def compute_verdict(step: dict) -> str:
         return "MISSING"
     if any(not e.get("shot") for e in entries):
         return "BLOCKED"  # a pass needs screenshot evidence
-    if any(not d.get("allowed", False) for d in step.get("diffs", [])):
+    open_diffs = [d for d in step.get("diffs", []) if not d.get("allowed", False)]
+    if any(d.get("class") == "DATA" for d in open_diffs):
+        return "BLOCKED"  # the mock did not apply, so the screens cannot be judged
+    if open_diffs:
         return "DIFF"
     return "MATCH"
 

@@ -26,9 +26,17 @@ def _check(node, path=""):
         raise ConfigError(f"config must not hold credentials in a URL (at '{path.rstrip('.')}')")
 
 
+def _check_tolerances(cfg) -> None:
+    tol = cfg.get("tolerances", {})
+    if not isinstance(tol, dict) or any(k not in ("size", "gap") or isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0
+                                        for k, v in tol.items()):
+        raise ConfigError("config 'tolerances' must look like {\"size\": 1, \"gap\": 1} (numbers, 0 or more)")
+
+
 def load_config(path: str) -> dict:
     with open(path) as f:
         cfg = json.load(f)
     _check(cfg)
     mock.validate_config(cfg)
+    _check_tolerances(cfg)
     return cfg

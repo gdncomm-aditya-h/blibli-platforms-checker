@@ -60,6 +60,10 @@ Create the run folder `parity-runs/<KEY>/<YYYYMMDD-HHMMSS>/` with `report/shots/
 
 Video (optional but recommended on mobile): before the first step run `run.py record start ios|android <run folder>/report/video/<platform>.mp4 --config config.json`, and after the last step run `run.py record stop ios|android <run folder>/report/video/<platform>.mp4 --config config.json`. Android records at most 180 seconds per file.
 
+### Evidence for mapping and UI differences (when the capture tools exist)
+
+For each step and platform, store what was captured: `run.py ingest structure|traffic <run folder> <platform> <step id> <file>` (format in `docs/schema/README.md`). Write `expected.json` from the API spec. Then run `run.py analyze <run folder> --config config.json`. It adds `MAPPING`, `DATA` and `UI` differences with numbers to `results.json` and fills the Data panel. Do not copy these into `diffs` by hand.
+
 ## 5. Compare
 
 For each step compare the platforms on five aspects: `reached`, `wording`, `elements`, `order`, `values`. Add a `diffs` entry for each difference: `{"aspect": "wording", "detail": "iOS says X, Android says Y", "allowed": false}`. Set `allowed: true` only when the difference matches `defaults/allowed_differences.md` or the config's `allowed_differences`.
