@@ -1,0 +1,44 @@
+{
+  "unit": "pt",
+  "elements": [
+    {
+      "name": "product.name",
+      "bounds": {
+        "x": 16,
+        "y": 120,
+        "w": 343,
+        "h": 28
+      },
+      "text": "MK-product-name-2b9d44"
+    },
+    {
+      "name": "product.price",
+      "bounds": {
+        "x": 16,
+        "y": 160,
+        "w": 343,
+        "h": 24
+      },
+      "text": "MK-product-price-7c1e0a"
+    },
+    {
+      "name": "product.old_price",
+      "bounds": {
+        "x": 16,
+        "y": 196,
+        "w": 343,
+        "h": 24
+      }
+    },
+    {
+      "name": "product.add_button",
+      "bounds": {
+        "x": 16,
+        "y": 232,
+        "w": 343,
+        "h": 48
+      },
+      "text": "Add to cart"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: adit-qa-feature-parity
-description: Run the same steps in the same order on iOS, Android and web, then report per-step platform parity (MATCH, DIFF, MISSING, BLOCKED) with screenshot evidence. Use when QA gives a ticket, test cases or steps and wants to check a feature or flow across all platforms. Command /adit-qa-feature-parity <KEY>.
+description: Run the same steps in the same order on iOS, Android and web, then report per-step platform parity (MATCH, DIFF, MISSING, BLOCKED) with screenshot evidence in a mandatory local HTML report. Optionally judge each platform against Figma, the API spec and tickets, compare the platforms, and record PM decisions (see the two sub-skills). Use when QA gives a ticket, test cases or steps and wants to check a feature or flow across all platforms. Command /adit-qa-feature-parity <KEY>.
 ---
 
 # adit-qa-feature-parity

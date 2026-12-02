@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/v2/products/123",
+      "status": 200,
+      "response": {
+        "name": "MK-product-name-2b9d44",
+        "price": "MK-product-price-7c1e0a"
+      }
+    }
+  ]
+}

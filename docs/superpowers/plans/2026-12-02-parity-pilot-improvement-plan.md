@@ -346,7 +346,7 @@ Phases 0 to 4 are built, tested (256 unit tests) and pushed, each after an audit
 | 1 | mock check per platform with timeout, preflight gate, stable `MK-` markers, `preflight.json` into the report | 46a7da8 |
 | 2 | `ingest`, `analyze` (MAPPING, DATA, UI), tolerances, Data panel, measures | 363b80a |
 | 3 | platform picker, `sources.json`, `correctness`, Region diagram and Sources panels, `skills/platform-correctness` | 0fc1713 |
-| 4 | `compare`, `decisions.json`, outcome table, Notes and decisions panel, decision log, `skills/platform-compare` | see git log |
+| 4 | `compare`, `decisions.json`, outcome table, Notes and decisions panel, decision log, `skills/platform-compare` | 547d8d7 |
 
 Changes from this plan, and why:
 - A third difference class, `DATA`, was added: a marker missing from the API response means the mock did not apply, so it is not a UI or mapping bug. The step is `BLOCKED`.

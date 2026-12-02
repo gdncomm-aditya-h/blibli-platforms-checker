@@ -1,0 +1,26 @@
+{
+  "regions": {
+    "product": {
+      "figma": {
+        "node": "1204:88",
+        "version": "v7",
+        "date": "2026-11-10",
+        "elements": {
+          "product.add_button": {
+            "h": 48,
+            "w": 343,
+            "text": "Add to cart"
+          }
+        }
+      },
+      "api": {
+        "spec": "GET /v2/products/{id}",
+        "version": "2026-11-05",
+        "fields": {
+          "product.price": "product.price",
+          "product.name": "product.name"
+        }
+      }
+    }
+  }
+}

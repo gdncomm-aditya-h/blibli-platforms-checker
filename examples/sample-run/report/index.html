@@ -1,121 +1,92 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Add a product to the cart (synthetic example)</title><style>
-body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:24px;color:#1b1b1f;background:#f6f7f9}
-h1{margin:0 0 4px}.meta{color:#666;margin-bottom:16px}
-.banner{display:flex;gap:12px;margin:16px 0 24px}
-.pill{padding:8px 16px;border-radius:8px;font-weight:600;background:#e4e6eb}
-.pill.verdict-MATCH{background:#d6f5df}.pill.verdict-DIFF{background:#ffd9d9}
-.pill.verdict-MISSING{background:#ffe9c2}.pill.verdict-BLOCKED{background:#e2d9ff}
-.step{background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border-left:6px solid #aaa}
-.step.verdict-MATCH{border-color:#2e9e57}.step.verdict-DIFF{border-color:#d93636}
-.step.verdict-MISSING{border-color:#e09b1a}.step.verdict-BLOCKED{border-color:#7a5af8}
-.cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}
-.col img,.col video{max-width:100%;border:1px solid #ddd;border-radius:6px}
-.none{padding:40px 8px;text-align:center;background:#eee;border-radius:6px;color:#777}
-.diffs li.bad{color:#b42318}.diffs li.ok{color:#666}
-</style></head><body>
-<h1>Platform parity: Add a product to the cart (synthetic example)</h1>
-<div class="meta">Ticket DEMO-1 · uatb · 2026-11-16T10:30:00</div>
-<div class="banner">
-<div class="pill verdict-MATCH">MATCH: 5</div>
-<div class="pill verdict-DIFF">DIFF: 1</div>
-<div class="pill verdict-MISSING">MISSING: 0</div>
-<div class="pill verdict-BLOCKED">BLOCKED: 0</div>
-<div class="pill verdict-NA">N/A: 0</div>
-</div>
-<section class="step verdict-MATCH"><h2>S1 · MATCH · Open the home page</h2><p>Expected: Home page shows with a search box</p><div class="cols">
-<div class="col" data-platform="ios"><h3>ios · done</h3>
-<img src="shots/ios-S1.png" alt="ios S1">
-<ul><li>Search products</li></ul>
-</div>
-<div class="col" data-platform="android"><h3>android · done</h3>
-<img src="shots/android-S1.png" alt="android S1">
-<ul><li>Search products</li></ul>
-</div>
-<div class="col" data-platform="web"><h3>web · done</h3>
-<img src="shots/web-S1.png" alt="web S1">
-<ul><li>Search products</li></ul>
-</div>
-</div>
-</section>
-<section class="step verdict-MATCH"><h2>S2 · MATCH · Search for &#x27;notebook&#x27;</h2><p>Expected: Results list shows notebooks</p><div class="cols">
-<div class="col" data-platform="ios"><h3>ios · done</h3>
-<img src="shots/ios-S2.png" alt="ios S2">
-<ul><li>12 results</li></ul>
-</div>
-<div class="col" data-platform="android"><h3>android · done</h3>
-<img src="shots/android-S2.png" alt="android S2">
-<ul><li>12 results</li></ul>
-</div>
-<div class="col" data-platform="web"><h3>web · done</h3>
-<img src="shots/web-S2.png" alt="web S2">
-<ul><li>12 results</li></ul>
-</div>
-</div>
-</section>
-<section class="step verdict-MATCH"><h2>S3 · MATCH · Open the first result</h2><p>Expected: Product page shows name and price</p><div class="cols">
-<div class="col" data-platform="ios"><h3>ios · done</h3>
-<img src="shots/ios-S3.png" alt="ios S3">
-<ul><li>Notebook A5</li><li>Rp 25.000</li></ul>
-</div>
-<div class="col" data-platform="android"><h3>android · done</h3>
-<img src="shots/android-S3.png" alt="android S3">
-<ul><li>Notebook A5</li><li>Rp 25.000</li></ul>
-</div>
-<div class="col" data-platform="web"><h3>web · done</h3>
-<img src="shots/web-S3.png" alt="web S3">
-<ul><li>Notebook A5</li><li>Rp 25.000</li></ul>
-</div>
-</div>
-</section>
-<section class="step verdict-DIFF"><h2>S4 · DIFF · Tap the add button</h2><p>Expected: Item is added and the button confirms it</p><div class="cols">
-<div class="col" data-platform="ios"><h3>ios · done</h3>
-<img src="shots/ios-S4.png" alt="ios S4">
-<ul><li>Add to cart</li><li>Added</li></ul>
-</div>
-<div class="col" data-platform="android"><h3>android · done</h3>
-<img src="shots/android-S4.png" alt="android S4">
-<ul><li>Add to basket</li><li>Added</li></ul>
-</div>
-<div class="col" data-platform="web"><h3>web · done</h3>
-<img src="shots/web-S4.png" alt="web S4">
-<ul><li>Add to cart</li><li>Added</li></ul>
-</div>
-</div>
-<ul class="diffs">
-<li class="bad"><b>wording</b>: iOS and web say &#x27;Add to cart&#x27;, Android says &#x27;Add to basket&#x27;</li>
-</ul>
-</section>
-<section class="step verdict-MATCH"><h2>S5 · MATCH · Open the cart</h2><p>Expected: Cart shows 1 item and the total</p><div class="cols">
-<div class="col" data-platform="ios"><h3>ios · done</h3>
-<img src="shots/ios-S5.png" alt="ios S5">
-<ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul>
-</div>
-<div class="col" data-platform="android"><h3>android · done</h3>
-<img src="shots/android-S5.png" alt="android S5">
-<ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul>
-</div>
-<div class="col" data-platform="web"><h3>web · done</h3>
-<img src="shots/web-S5.png" alt="web S5">
-<ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul>
-</div>
-</div>
-</section>
-<section class="step verdict-MATCH"><h2>S6 · MATCH · Go to checkout</h2><p>Expected: Checkout page shows the address step</p><div class="cols">
-<div class="col" data-platform="ios"><h3>ios · done</h3>
-<img src="shots/ios-S6.png" alt="ios S6">
-<ul><li>Address</li></ul>
-</div>
-<div class="col" data-platform="android"><h3>android · done</h3>
-<img src="shots/android-S6.png" alt="android S6">
-<ul><li>Address</li></ul>
-</div>
-<div class="col" data-platform="web"><h3>web · done</h3>
-<img src="shots/web-S6.png" alt="web S6">
-<ul><li>Address</li></ul>
-</div>
-</div>
-<ul class="diffs">
-<li class="ok"><b>elements</b> (allowed): Android shows the system back arrow, iOS shows a back chevron</li>
-</ul>
-</section>
-</body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platform parity: Add a product to the cart (synthetic example)</title><style>
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#5b6577;--line:#e2e6ee;--accent:#2563eb;
+--ok:#157f4b;--okbg:#e3f5ec;--bad:#b42318;--badbg:#fdeceb;--warn:#9a6700;--warnbg:#fff4d6;--info:#5b3fc4;--infobg:#efeafc;
+--cache:#0e7490;--cachebg:#dff3f8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12151c;--card:#1b1f29;--ink:#e8ebf2;--mute:#9aa4b8;--line:#2d3342;--accent:#6b9bff;
+--ok:#5fd39a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c14e;--warnbg:#3a2f10;--info:#b7a3ff;--infobg:#2a2250;
+--cache:#6dd3ea;--cachebg:#10303a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12151c;--card:#1b1f29;--ink:#e8ebf2;
+--mute:#9aa4b8;--line:#2d3342;--accent:#6b9bff;--ok:#5fd39a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c14e;
+--warnbg:#3a2f10;--info:#b7a3ff;--infobg:#2a2250;--cache:#6dd3ea;--cachebg:#10303a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:16px;
+align-items:center;padding:10px 20px;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:20px}
+.layout.single{grid-template-columns:1fr;max-width:1100px}
+nav.side{position:sticky;top:64px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.side a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav.side a:hover{background:var(--line)}
+main{min-width:0}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+section.panel>h2{margin:0 0 4px;font-size:17px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:13px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--line);color:var(--mute)}
+.chip.verdict-MATCH,.chip.verdict-CORRECT{background:var(--okbg);color:var(--ok)}
+.chip.verdict-DIFF,.chip.verdict-INCORRECT-UI,.chip.verdict-INCORRECT-MAPPING,.chip.verdict-PLATFORM-DIFF{background:var(--badbg);color:var(--bad)}
+.chip.verdict-MISSING,.chip.verdict-UNVERIFIABLE,.chip.verdict-BLIND-DIFF,.chip.verdict-BLIND-MATCH{background:var(--warnbg);color:var(--warn)}
+.chip.verdict-BLOCKED,.chip.verdict-SHARED-DEFECT{background:var(--infobg);color:var(--info)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:22px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.step{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.step.verdict-MATCH{border-left-color:var(--ok);background:var(--card)}.step.verdict-DIFF{border-left-color:var(--bad);background:var(--card)}
+.step.verdict-MISSING{border-left-color:var(--warn);background:var(--card)}.step.verdict-BLOCKED{border-left-color:var(--info);background:var(--card)}
+.step h3{margin:0 0 4px;font-size:15px}
+.cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}.col h4{margin:8px 0}
+.col img,.col video{max-width:100%;border:1px solid var(--line);border-radius:6px}
+.none{padding:40px 8px;text-align:center;background:var(--bg);border-radius:6px;color:var(--mute)}
+.chip.cls-MAPPING{background:var(--badbg);color:var(--bad)}.chip.cls-UI{background:var(--warnbg);color:var(--warn)}.chip.cls-DATA{background:var(--infobg);color:var(--info)}
+.meas td,.meas th{padding:3px 8px;font-size:13px}.slot-bad{color:var(--bad);font-weight:600}
+.tree{overflow-x:auto}.tree svg text{font:12px system-ui,sans-serif;fill:var(--ink)}
+.node.ok rect{fill:var(--okbg);stroke:var(--ok)}.node.bad rect{fill:var(--badbg);stroke:var(--bad)}
+.node.warn rect{fill:var(--warnbg);stroke:var(--warn)}.node.info rect{fill:var(--infobg);stroke:var(--info)}
+.node.root rect{fill:var(--card);stroke:var(--line)}.tree path{fill:none;stroke:var(--mute);stroke-width:1.5}
+.why{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.note select,.note textarea,#who{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;margin-top:6px}
+.note textarea{width:100%;min-height:54px;display:block}
+.diffs{padding-left:18px}.diffs li.bad{color:var(--bad)}.diffs li.ok{color:var(--mute)}
+.err{border:1px solid var(--bad);background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+button.t{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:static;flex-direction:row;flex-wrap:wrap}}
+@media print{header.top,nav.side,button.t{display:none}.layout{display:block}section.panel{break-inside:avoid}}
+</style></head><body><header class="top"><h1>Parity Pilot</h1><button class="t" id="theme" type="button"></button></header><div class="layout"><nav class="side" aria-label="Panels"><a href="#p-summary">Summary</a><a href="#p-compare">Compare</a><a href="#p-regions">Region diagram</a><a href="#p-data">Data</a><a href="#p-sources">Sources</a><a href="#p-notes">Notes and decisions</a><a href="#p-evidence">Evidence</a></nav><main><section class="panel" id="p-summary"><h2>Platform parity: Add a product to the cart (synthetic example)</h2><div class="stats"><div class="stat"><b>5</b><span class="chip verdict-MATCH">MATCH</span></div><div class="stat"><b>1</b><span class="chip verdict-DIFF">DIFF</span></div><div class="stat"><b>0</b><span class="chip verdict-MISSING">MISSING</span></div><div class="stat"><b>0</b><span class="chip verdict-BLOCKED">BLOCKED</span></div><div class="stat"><b>0</b><span class="chip verdict-N-A">N/A</span></div></div><dl class="kv"><dt>Ticket</dt><dd>DEMO-1</dd><dt>Environment</dt><dd>uatb</dd><dt>Started</dt><dd>2026-11-16T10:30:00</dd><dt>Platforms</dt><dd>ios, android, web</dd><dt>Mock</dt><dd>not checked: data may differ between platforms</dd><dt>Open differences</dt><dd>4</dd></dl></section><section class="panel" id="p-compare"><h2>Compare</h2><p class="sub">Same step on every applicable platform, with the screenshot and what was seen.</p><h3>Outcome per region</h3><table><thead><tr><th>Step</th><th>Region</th><th>Outcome</th><th>Per platform</th><th>Detail</th></tr></thead><tbody><tr><td>S4</td><td>product</td><td><span class="chip verdict-PLATFORM-DIFF">PLATFORM DIFF</span></td><td>android <span class="chip verdict-INCORRECT-MAPPING">INCORRECT-MAPPING</span> ios <span class="chip verdict-CORRECT">CORRECT</span> web <span class="chip verdict-INCORRECT-UI">INCORRECT-UI</span></td><td>android, web differ from the sources<ul class="diffs"><li class="bad"><span class="chip cls-UI">UI</span> product.add_button text: found Add to basket, figma 1204:88 v7 says Add to cart</li><li class="bad"><span class="chip cls-MAPPING">MAPPING</span> product.price value: found product.old_price, api GET /v2/products/{id} 2026-11-05 says product.price</li><li class="bad"><span class="chip cls-UI">UI</span> product.add_button h: found 44 px, figma 1204:88 v7 says 48 px</li></ul></td></tr></tbody></table><h3>Steps</h3><section class="step verdict-MATCH"><h3>S1 · MATCH · Open the home page</h3><p class="sub">Expected: Home page shows with a search box</p><div class="cols"><div class="col" data-platform="ios"><h4>ios · done</h4><img src="shots/ios-S1.png" alt="ios S1"><ul><li>Search products</li></ul></div><div class="col" data-platform="android"><h4>android · done</h4><img src="shots/android-S1.png" alt="android S1"><ul><li>Search products</li></ul></div><div class="col" data-platform="web"><h4>web · done</h4><img src="shots/web-S1.png" alt="web S1"><ul><li>Search products</li></ul></div></div></section><section class="step verdict-MATCH"><h3>S2 · MATCH · Search for &#x27;notebook&#x27;</h3><p class="sub">Expected: Results list shows notebooks</p><div class="cols"><div class="col" data-platform="ios"><h4>ios · done</h4><img src="shots/ios-S2.png" alt="ios S2"><ul><li>12 results</li></ul></div><div class="col" data-platform="android"><h4>android · done</h4><img src="shots/android-S2.png" alt="android S2"><ul><li>12 results</li></ul></div><div class="col" data-platform="web"><h4>web · done</h4><img src="shots/web-S2.png" alt="web S2"><ul><li>12 results</li></ul></div></div></section><section class="step verdict-MATCH"><h3>S3 · MATCH · Open the first result</h3><p class="sub">Expected: Product page shows name and price</p><div class="cols"><div class="col" data-platform="ios"><h4>ios · done</h4><img src="shots/ios-S3.png" alt="ios S3"><ul><li>Notebook A5</li><li>Rp 25.000</li></ul></div><div class="col" data-platform="android"><h4>android · done</h4><img src="shots/android-S3.png" alt="android S3"><ul><li>Notebook A5</li><li>Rp 25.000</li></ul></div><div class="col" data-platform="web"><h4>web · done</h4><img src="shots/web-S3.png" alt="web S3"><ul><li>Notebook A5</li><li>Rp 25.000</li></ul></div></div></section><section class="step verdict-DIFF"><h3>S4 · DIFF · Tap the add button</h3><p class="sub">Expected: Item is added and the button confirms it</p><div class="cols"><div class="col" data-platform="ios"><h4>ios · done</h4><img src="shots/ios-S4.png" alt="ios S4"><ul><li>Add to cart</li><li>Added</li></ul></div><div class="col" data-platform="android"><h4>android · done</h4><img src="shots/android-S4.png" alt="android S4"><ul><li>Add to basket</li><li>Added</li></ul></div><div class="col" data-platform="web"><h4>web · done</h4><img src="shots/web-S4.png" alt="web S4"><ul><li>Add to cart</li><li>Added</li></ul></div></div><ul class="diffs"><li class="bad"><b>wording</b>: iOS and web say &#x27;Add to cart&#x27;, Android says &#x27;Add to basket&#x27;</li><li class="bad"><span class="chip cls-MAPPING">MAPPING</span> <b>values</b>: android: product.price (MK-product-price-7c1e0a) is shown in product.old_price; expected in product.price</li><li class="bad"><span class="chip cls-UI">UI</span> <b>layout</b>: product.add_button height: android 48 dp, ios 48 pt, web 44 px</li></ul><table class="meas"><thead><tr><th>Element (w × h)</th><th>android</th><th>ios</th><th>web</th></tr></thead><tbody><tr><td>product.add_button</td><td>343 × 48 dp</td><td>343 × 48 pt</td><td>343 × 44 px</td></tr><tr><td>product.name</td><td>343 × 28 dp</td><td>343 × 28 pt</td><td>343 × 28 px</td></tr><tr><td>product.old_price</td><td>343 × 24 dp</td><td>343 × 24 pt</td><td>343 × 24 px</td></tr><tr><td>product.price</td><td>343 × 24 dp</td><td>343 × 24 pt</td><td>343 × 24 px</td></tr></tbody></table></section><section class="step verdict-MATCH"><h3>S5 · MATCH · Open the cart</h3><p class="sub">Expected: Cart shows 1 item and the total</p><div class="cols"><div class="col" data-platform="ios"><h4>ios · done</h4><img src="shots/ios-S5.png" alt="ios S5"><ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul></div><div class="col" data-platform="android"><h4>android · done</h4><img src="shots/android-S5.png" alt="android S5"><ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul></div><div class="col" data-platform="web"><h4>web · done</h4><img src="shots/web-S5.png" alt="web S5"><ul><li>Cart (1)</li><li>Total Rp 25.000</li></ul></div></div></section><section class="step verdict-MATCH"><h3>S6 · MATCH · Go to checkout</h3><p class="sub">Expected: Checkout page shows the address step</p><div class="cols"><div class="col" data-platform="ios"><h4>ios · done</h4><img src="shots/ios-S6.png" alt="ios S6"><ul><li>Address</li></ul></div><div class="col" data-platform="android"><h4>android · done</h4><img src="shots/android-S6.png" alt="android S6"><ul><li>Address</li></ul></div><div class="col" data-platform="web"><h4>web · done</h4><img src="shots/web-S6.png" alt="web S6"><ul><li>Address</li></ul></div></div><ul class="diffs"><li class="ok"><b>elements</b> (allowed): Android shows the system back arrow, iOS shows a back chevron</li></ul></section></section><section class="panel" id="p-regions"><h2>Region diagram</h2><p class="sub">Each box is a region of the screen, coloured by its worst verdict across platforms. Hover for each platform.</p><h3>S4 · Tap the add button</h3><div class="tree"><svg viewBox="0 0 260 150" width="260" role="img" aria-label="Regions of step S4"><g class="node root"><rect x="70.0" y="6" width="120" height="36" rx="8"/><text x="130.0" y="28" text-anchor="middle">S4</text></g><path d="M130.0 42 V70 H75 V90"/><g class="node bad"><title>android INCORRECT-MAPPING, ios CORRECT, web INCORRECT-UI</title><rect x="10" y="90" width="130" height="44" rx="8"/><text x="75" y="110" text-anchor="middle">product</text><text x="75" y="126" text-anchor="middle">incorrect-mapping</text></g></svg></div></section><section class="panel" id="p-data"><h2>Data</h2><p class="sub">A marker value is unique per API field. If it shows in a different slot, that is a mapping bug. If it is not in the API response, the mock did not apply.</p><h3>S4 · Tap the add button</h3><table><thead><tr><th>Platform</th><th>API field</th><th>Marker</th><th>Expected slot</th><th>Shown in</th><th>In API response</th></tr></thead><tbody><tr><td>ios</td><td><code>product.price</code></td><td>MK-product-price-7c1e0a</td><td>product.price</td><td class="">product.price</td><td>yes</td></tr><tr><td>ios</td><td><code>product.name</code></td><td>MK-product-name-2b9d44</td><td>product.name</td><td class="">product.name</td><td>yes</td></tr><tr><td>android</td><td><code>product.price</code></td><td>MK-product-price-7c1e0a</td><td>product.price</td><td class="slot-bad">product.old_price</td><td>yes</td></tr><tr><td>android</td><td><code>product.name</code></td><td>MK-product-name-2b9d44</td><td>product.name</td><td class="">product.name</td><td>yes</td></tr><tr><td>web</td><td><code>product.price</code></td><td>MK-product-price-7c1e0a</td><td>product.price</td><td class="">product.price</td><td>yes</td></tr><tr><td>web</td><td><code>product.name</code></td><td>MK-product-name-2b9d44</td><td>product.name</td><td class="">product.name</td><td>yes</td></tr></tbody></table></section><section class="panel" id="p-sources"><h2>Sources</h2><p class="sub">What each verdict was judged against. Sources that disagree are listed, not resolved.</p><table><thead><tr><th>Step</th><th>Region</th><th>Sources used</th><th>Verdict</th><th>Why</th></tr></thead><tbody><tr><td>S4</td><td>product</td><td>api GET /v2/products/{id} 2026-11-05; figma 1204:88 v7</td><td><div>android <span class="chip verdict-INCORRECT-MAPPING">INCORRECT-MAPPING</span></div><div>ios <span class="chip verdict-CORRECT">CORRECT</span></div><div>web <span class="chip verdict-INCORRECT-UI">INCORRECT-UI</span></div></td><td><ul class="why"><li>android: product.add_button text: found Add to basket, figma 1204:88 v7 says Add to cart</li><li>android: product.price value: found product.old_price, api GET /v2/products/{id} 2026-11-05 says product.price</li><li>web: product.add_button h: found 44 px, figma 1204:88 v7 says 48 px</li></ul></td></tr></tbody></table></section><section class="panel" id="p-notes"><h2>Notes and decisions</h2><p class="sub">Decide on each difference. Notes are kept in this browser. Export writes decisions.json: put it in the runs folder and the next run will not raise decided differences again.</p><div id="notes"><div class="note" data-sig="product|UI|product.add_button.text[found=Add to basket,expected=Add to cart]|android"><div><span class="chip cls-UI">UI</span> <b>S4</b> product.add_button text: found Add to basket, figma 1204:88 v7 says Add to cart</div><select aria-label="Decision" autocomplete="off"><option value="" selected>No decision</option><option value="Accepted">Accepted</option><option value="Raise bug">Raise bug</option><option value="Needs decision">Needs decision</option><option value="Won&#x27;t fix">Won&#x27;t fix</option></select><textarea placeholder="Note for Dev or PM" aria-label="Note" autocomplete="off"></textarea></div><div class="note" data-sig="product|MAPPING|product.price.value[found=product.old_price,expected=product.price]|android"><div><span class="chip cls-MAPPING">MAPPING</span> <b>S4</b> product.price value: found product.old_price, api GET /v2/products/{id} 2026-11-05 says product.price</div><select aria-label="Decision" autocomplete="off"><option value="" selected>No decision</option><option value="Accepted">Accepted</option><option value="Raise bug">Raise bug</option><option value="Needs decision">Needs decision</option><option value="Won&#x27;t fix">Won&#x27;t fix</option></select><textarea placeholder="Note for Dev or PM" aria-label="Note" autocomplete="off"></textarea></div><div class="note" data-sig="product|UI|product.add_button.h[found=44,expected=48]|web"><div><span class="chip cls-UI">UI</span> <b>S4</b> product.add_button h: found 44 px, figma 1204:88 v7 says 48 px</div><select aria-label="Decision" autocomplete="off"><option value="" selected>No decision</option><option value="Accepted">Accepted</option><option value="Raise bug">Raise bug</option><option value="Needs decision">Needs decision</option><option value="Won&#x27;t fix">Won&#x27;t fix</option></select><textarea placeholder="Note for Dev or PM" aria-label="Note" autocomplete="off"></textarea></div></div><p><label>Your name <input id="who" type="text"></label> <button class="t" id="export" type="button">Export decisions</button> <span id="saved" class="chip">no changes</span></p><script type="application/json" id="existing">[]</script><script>
+(function(){var box=document.getElementById('notes');if(!box)return;
+var key='pp-notes:'+location.pathname,store={},saved=document.getElementById('saved'),who=document.getElementById('who');
+try{store=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+var existing=[];try{existing=JSON.parse(document.getElementById('existing').textContent)}catch(e){}
+var old={};existing.forEach(function(e){old[e.signature]=e});
+function mark(t,c){saved.textContent=t;saved.className='chip '+c}
+box.querySelectorAll('.note').forEach(function(n){
+var sig=n.dataset.sig,sel=n.querySelector('select'),ta=n.querySelector('textarea');
+var base=JSON.stringify([sel.value,ta.value]),s=store[sig];
+if(s&&s.b===base){sel.value=s.d;ta.value=s.t}
+function keep(){if(JSON.stringify([sel.value,ta.value])===base)delete store[sig];else store[sig]={d:sel.value,t:ta.value,b:base};
+try{localStorage.setItem(key,JSON.stringify(store))}catch(e){}mark('not exported yet','verdict-UNVERIFIABLE')}
+sel.onchange=keep;ta.oninput=keep});
+document.getElementById('export').onclick=function(){var by={};existing.forEach(function(e){by[e.signature]=e});
+var day=new Date().toISOString().slice(0,10);
+box.querySelectorAll('.note').forEach(function(n){var sig=n.dataset.sig,d=n.querySelector('select').value,t=n.querySelector('textarea').value,o=old[sig];
+if(!d){delete by[sig];return}
+if(o&&o.decision===d&&(o.note||'')===t)return;
+by[sig]={signature:sig,decision:d,note:t,by:who.value||(o&&o.by)||'',date:day}});
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.keys(by).map(function(k){return by[k]}),null,2)],{type:'application/json'}));
+a.download='decisions.json';a.click();mark('exported','verdict-CORRECT')};
+who.value=(function(){try{return localStorage.getItem('pp-who')||''}catch(e){return ''}})();
+who.onchange=function(){try{localStorage.setItem('pp-who',who.value)}catch(e){}}})();
+</script></section><section class="panel" id="p-evidence"><h2>Evidence</h2><p>No recordings. Screenshots are in the Compare panel.</p></section></main></div><script>
+(function(){var r=document.documentElement,b=document.getElementById('theme');if(!b)return;
+var t=null;try{t=localStorage.getItem('pp-theme')}catch(e){}
+function cur(){return getComputedStyle(r).colorScheme.indexOf('dark')>-1?'dark':'light'}
+function paint(){var d=cur()==='dark';b.textContent=d?'\u2600 Light':'\u263E Dark';
+b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
+if(t==='light'||t==='dark')r.dataset.theme=t;
+b.onclick=function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pp-theme',n)}catch(e){}paint()};
+paint()})();
+</script></body></html>

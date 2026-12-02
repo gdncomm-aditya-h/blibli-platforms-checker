@@ -225,9 +225,336 @@
           "aspect": "wording",
           "detail": "iOS and web say 'Add to cart', Android says 'Add to basket'",
           "allowed": false
+        },
+        {
+          "aspect": "values",
+          "class": "MAPPING",
+          "platforms": [
+            "android"
+          ],
+          "detail": "android: product.price (MK-product-price-7c1e0a) is shown in product.old_price; expected in product.price",
+          "allowed": false,
+          "signature": "product|MAPPING|product.price[found=product.old_price]",
+          "evidence": {
+            "marker": "MK-product-price-7c1e0a",
+            "expected": "product.price",
+            "found": [
+              "product.old_price"
+            ]
+          },
+          "source": "auto"
+        },
+        {
+          "aspect": "layout",
+          "class": "UI",
+          "platforms": [
+            "android",
+            "ios",
+            "web"
+          ],
+          "detail": "product.add_button height: android 48 dp, ios 48 pt, web 44 px",
+          "allowed": false,
+          "signature": "product|UI|product.add_button.height[android=48,ios=48,web=44]",
+          "evidence": {
+            "element": "product.add_button",
+            "property": "height",
+            "values": {
+              "ios": 48,
+              "android": 48,
+              "web": 44
+            }
+          },
+          "source": "auto"
         }
       ],
-      "verdict": "DIFF"
+      "verdict": "DIFF",
+      "mapping": [
+        {
+          "platform": "ios",
+          "field": "product.price",
+          "marker": "MK-product-price-7c1e0a",
+          "expected": "product.price",
+          "slots": [
+            "product.price"
+          ],
+          "in_traffic": true
+        },
+        {
+          "platform": "ios",
+          "field": "product.name",
+          "marker": "MK-product-name-2b9d44",
+          "expected": "product.name",
+          "slots": [
+            "product.name"
+          ],
+          "in_traffic": true
+        },
+        {
+          "platform": "android",
+          "field": "product.price",
+          "marker": "MK-product-price-7c1e0a",
+          "expected": "product.price",
+          "slots": [
+            "product.old_price"
+          ],
+          "in_traffic": true
+        },
+        {
+          "platform": "android",
+          "field": "product.name",
+          "marker": "MK-product-name-2b9d44",
+          "expected": "product.name",
+          "slots": [
+            "product.name"
+          ],
+          "in_traffic": true
+        },
+        {
+          "platform": "web",
+          "field": "product.price",
+          "marker": "MK-product-price-7c1e0a",
+          "expected": "product.price",
+          "slots": [
+            "product.price"
+          ],
+          "in_traffic": true
+        },
+        {
+          "platform": "web",
+          "field": "product.name",
+          "marker": "MK-product-name-2b9d44",
+          "expected": "product.name",
+          "slots": [
+            "product.name"
+          ],
+          "in_traffic": true
+        }
+      ],
+      "measures": {
+        "product.add_button": {
+          "ios": {
+            "w": 343,
+            "h": 48,
+            "unit": "pt"
+          },
+          "android": {
+            "w": 343,
+            "h": 48,
+            "unit": "dp"
+          },
+          "web": {
+            "w": 343,
+            "h": 44,
+            "unit": "px"
+          }
+        },
+        "product.name": {
+          "ios": {
+            "w": 343,
+            "h": 28,
+            "unit": "pt"
+          },
+          "android": {
+            "w": 343,
+            "h": 28,
+            "unit": "dp"
+          },
+          "web": {
+            "w": 343,
+            "h": 28,
+            "unit": "px"
+          }
+        },
+        "product.old_price": {
+          "ios": {
+            "w": 343,
+            "h": 24,
+            "unit": "pt"
+          },
+          "android": {
+            "w": 343,
+            "h": 24,
+            "unit": "dp"
+          },
+          "web": {
+            "w": 343,
+            "h": 24,
+            "unit": "px"
+          }
+        },
+        "product.price": {
+          "ios": {
+            "w": 343,
+            "h": 24,
+            "unit": "pt"
+          },
+          "android": {
+            "w": 343,
+            "h": 24,
+            "unit": "dp"
+          },
+          "web": {
+            "w": 343,
+            "h": 24,
+            "unit": "px"
+          }
+        }
+      },
+      "correctness": {
+        "ios": {
+          "product": {
+            "platform": "ios",
+            "region": "product",
+            "verdict": "CORRECT",
+            "findings": [],
+            "sources": [
+              "figma 1204:88 v7",
+              "api GET /v2/products/{id} 2026-11-05"
+            ],
+            "conflicts": [],
+            "reason": ""
+          }
+        },
+        "android": {
+          "product": {
+            "platform": "android",
+            "region": "product",
+            "verdict": "INCORRECT-MAPPING",
+            "findings": [
+              {
+                "type": "UI",
+                "element": "product.add_button",
+                "property": "text",
+                "expected": "Add to cart",
+                "actual": "Add to basket",
+                "unit": "",
+                "source": [
+                  "figma 1204:88 v7"
+                ]
+              },
+              {
+                "type": "MAPPING",
+                "element": "product.price",
+                "property": "value",
+                "expected": "product.price",
+                "actual": "product.old_price",
+                "marker": "MK-product-price-7c1e0a",
+                "source": [
+                  "api GET /v2/products/{id} 2026-11-05"
+                ]
+              }
+            ],
+            "sources": [
+              "figma 1204:88 v7",
+              "api GET /v2/products/{id} 2026-11-05"
+            ],
+            "conflicts": [],
+            "reason": ""
+          }
+        },
+        "web": {
+          "product": {
+            "platform": "web",
+            "region": "product",
+            "verdict": "INCORRECT-UI",
+            "findings": [
+              {
+                "type": "UI",
+                "element": "product.add_button",
+                "property": "h",
+                "expected": 48,
+                "actual": 44,
+                "unit": "px",
+                "source": [
+                  "figma 1204:88 v7"
+                ]
+              }
+            ],
+            "sources": [
+              "figma 1204:88 v7",
+              "api GET /v2/products/{id} 2026-11-05"
+            ],
+            "conflicts": [],
+            "reason": ""
+          }
+        }
+      },
+      "comparison": {
+        "product": {
+          "region": "product",
+          "verdicts": {
+            "android": "INCORRECT-MAPPING",
+            "ios": "CORRECT",
+            "web": "INCORRECT-UI"
+          },
+          "differences": [
+            {
+              "class": "UI",
+              "platforms": [
+                "android"
+              ],
+              "detail": "product.add_button text: found Add to basket, figma 1204:88 v7 says Add to cart",
+              "signature": "product|UI|product.add_button.text[found=Add to basket,expected=Add to cart]|android",
+              "allowed": false,
+              "evidence": {
+                "type": "UI",
+                "element": "product.add_button",
+                "property": "text",
+                "expected": "Add to cart",
+                "actual": "Add to basket",
+                "unit": "",
+                "source": [
+                  "figma 1204:88 v7"
+                ]
+              }
+            },
+            {
+              "class": "MAPPING",
+              "platforms": [
+                "android"
+              ],
+              "detail": "product.price value: found product.old_price, api GET /v2/products/{id} 2026-11-05 says product.price",
+              "signature": "product|MAPPING|product.price.value[found=product.old_price,expected=product.price]|android",
+              "allowed": false,
+              "evidence": {
+                "type": "MAPPING",
+                "element": "product.price",
+                "property": "value",
+                "expected": "product.price",
+                "actual": "product.old_price",
+                "marker": "MK-product-price-7c1e0a",
+                "source": [
+                  "api GET /v2/products/{id} 2026-11-05"
+                ]
+              }
+            },
+            {
+              "class": "UI",
+              "platforms": [
+                "web"
+              ],
+              "detail": "product.add_button h: found 44 px, figma 1204:88 v7 says 48 px",
+              "signature": "product|UI|product.add_button.h[found=44,expected=48]|web",
+              "allowed": false,
+              "evidence": {
+                "type": "UI",
+                "element": "product.add_button",
+                "property": "h",
+                "expected": 48,
+                "actual": 44,
+                "unit": "px",
+                "source": [
+                  "figma 1204:88 v7"
+                ]
+              }
+            }
+          ],
+          "confidence": "normal",
+          "detail": "android, web differ from the sources",
+          "outcome": "PLATFORM DIFF",
+          "open": 3
+        }
+      }
     },
     {
       "id": "S5",
@@ -345,5 +672,6 @@
     "MISSING": 0,
     "BLOCKED": 0,
     "N/A": 0
-  }
+  },
+  "schema_version": 2
 }
