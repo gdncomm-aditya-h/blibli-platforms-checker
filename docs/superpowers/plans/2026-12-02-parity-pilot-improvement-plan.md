@@ -333,3 +333,28 @@ Reason: Phases 0–4 deliver visible value without a cache (less noise, mapping 
 - Android helpers, a full 3-platform run and Jira posting are untested live (from the repo README).
 - Owners and the meeting outcome come from the 2026-12-01 session, not from a direct source.
 - No numbers for current token cost exist yet. Capture a baseline before Phase 5.
+
+---
+
+## 11. Implementation status (2026-12-02)
+
+Phases 0 to 4 are built, tested (256 unit tests) and pushed, each after an audit and review pass. Phases 5 and 6 (cache) are not started.
+
+| Phase | What exists | Commit |
+|---|---|---|
+| 0 | `docs/schema`, `report-data.json`, mandatory `report/index.html`, runs home page, light/dark toggle | 7cfa75a |
+| 1 | mock check per platform with timeout, preflight gate, stable `MK-` markers, `preflight.json` into the report | 46a7da8 |
+| 2 | `ingest`, `analyze` (MAPPING, DATA, UI), tolerances, Data panel, measures | 363b80a |
+| 3 | platform picker, `sources.json`, `correctness`, Region diagram and Sources panels, `skills/platform-correctness` | 0fc1713 |
+| 4 | `compare`, `decisions.json`, outcome table, Notes and decisions panel, decision log, `skills/platform-compare` | see git log |
+
+Changes from this plan, and why:
+- A third difference class, `DATA`, was added: a marker missing from the API response means the mock did not apply, so it is not a UI or mapping bug. The step is `BLOCKED`.
+- `BLIND MATCH` was added next to `BLIND DIFF`: no source and no difference is still low confidence, not a match.
+- A source region is judged only on screens where it appears, or on steps listed in its `steps`, so unrelated screens do not report it as missing.
+- A decision signature includes the found and expected values: accepting "found 44" does not accept a later "found 20".
+- `report.md` is a short summary. Steps with no difference are one line.
+- Capture is not built. `ingest` accepts traffic and structure files from whatever captures them (decision 6 for Jalu).
+
+Not verified: a live three-platform run on real devices or simulators (no capture tool exists yet, and the Android helpers were already unchecked), the localStorage restore path in a browser that allows storage, and Jira posting.
+

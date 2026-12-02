@@ -15,13 +15,24 @@ def render_md(data: dict, run_dir: str | None = None) -> str:
     out = [f"# Platform parity: {title}", "", "Full report with side-by-side evidence: `report/index.html`.", ""]
     out.append(f"Ticket: {esc(run.get('ticket') or '-')} · Environment: {esc(run.get('environment') or '-')}"
                f" · Started: {esc(run.get('started_at') or '-')}")
-    out += ["", "| Verdict | Count |", "|---|---|"]
+    from . import report_data
+
+    out += ["", f"Open differences: {len(report_data.open_differences(data))}", "", "| Verdict | Count |", "|---|---|"]
     for verdict, count in data.get("summary", {}).items():
         out.append(f"| {verdict} | {count} |")
     steps = data.get("steps", [])
     if not steps:
         out += ["", "No steps were run."]
     for step in steps:
+        for region, res in sorted((step.get("comparison") or {}).items()):
+            out += ["", f"- {esc(step['id'])} / {esc(region)}: **{res['outcome']}**" + (" (low confidence)" if res.get("confidence") == "low" else "")
+                    + f" — {esc(res.get('detail', ''))}"]
+    quiet = [s["id"] for s in steps if s.get("verdict") in ("MATCH", "N/A")]
+    if quiet:
+        out += ["", "Steps with no difference: " + ", ".join(esc(i) for i in quiet) + "."]
+    for step in steps:
+        if step.get("verdict") in ("MATCH", "N/A"):
+            continue  # nothing to read; the page has the evidence
         out += ["", f"## {esc(step['id'])} · {step.get('verdict', '?')} · {esc(step['action'])}", "",
                 f"Expected: {esc(step['expected'])}", "",
                 "| Platform | Status | Observed | Screenshot |", "|---|---|---|---|"]

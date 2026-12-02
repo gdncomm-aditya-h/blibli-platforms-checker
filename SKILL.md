@@ -83,11 +83,11 @@ Do not write `verdict` or `summary`; the script computes them.
 
 ## 5b. Correctness against sources of truth
 
-To judge each platform against Figma, the API spec and tickets instead of only against each other, use `skills/platform-correctness/SKILL.md`. Its results land in the same `results.json` (`correctness` per step) and the same report page. See `docs/schema/README.md`.
+To judge each platform against Figma, the API spec and tickets instead of only against each other, use `skills/platform-correctness/SKILL.md`. Its results land in the same `results.json` (`correctness` per step) and the same report page. To then compare the platforms with each other and record PM decisions, use `skills/platform-compare/SKILL.md`. See `docs/schema/README.md`.
 
 ## 6. Report
 
-Run `run.py report <run folder> --runs-root parity-runs`. It writes `report-data.json`, `report/index.html` (mandatory), `report.md`, a `.zip`, and rebuilds `parity-runs/index.html`, the list of all runs. If it prints an error the run is not finished: fix the cause and run it again. Open `report/index.html` for the QA and tell them the verdict counts and the steps that differ.
+Run `run.py report <run folder> --runs-root parity-runs` (decisions come from `parity-runs/decisions.json` when it exists). It writes `report-data.json`, `report/index.html` (mandatory), `report.md`, a `.zip`, and rebuilds `parity-runs/index.html`, the list of all runs. If it prints an error the run is not finished: fix the cause and run it again. Open `report/index.html` for the QA and tell them the verdict counts and the steps that differ.
 
 ## 7. Publish to Jira (only if the QA chose it)
 

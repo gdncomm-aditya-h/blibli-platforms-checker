@@ -31,8 +31,12 @@ class RenderMdTests(unittest.TestCase):
         self.assertIn("No steps", render_md.render_md(results.finalize({"run": {}, "steps": []})))
 
     def test_screenshots_linked_relative(self):
-        self.assertIn("](report/shots/ios-S1.png)", self.md)
+        self.assertIn("](report/shots/ios-S2.png)", self.md)
         self.assertNotIn("](/", self.md)
+
+    def test_steps_with_no_difference_are_one_line_not_a_block(self):
+        self.assertIn("Steps with no difference: S1.", self.md)
+        self.assertNotIn("## S1", self.md)
 
     def test_cli_report_writes_report_md(self):
         run_dir = tempfile.mkdtemp()

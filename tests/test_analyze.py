@@ -91,7 +91,7 @@ class MappingTests(unittest.TestCase):
         self.assertEqual([d["class"] for d in diffs], ["MAPPING"])
         self.assertIn("promo.shipping", diffs[0]["detail"])
         self.assertEqual(diffs[0]["evidence"]["found"], ["promo.shipping"])
-        self.assertEqual(diffs[0]["signature"], "promo|MAPPING|promo.discountAmount")
+        self.assertEqual(diffs[0]["signature"], "promo|MAPPING|promo.discountAmount[found=promo.shipping]")
 
     def test_missing_from_screen_is_mapping(self):
         diffs, _ = self.check(screen(discount_slot="nowhere"), traffic())
@@ -113,7 +113,7 @@ class MappingTests(unittest.TestCase):
     def test_percent_sign_in_field_name_does_not_crash(self):
         diffs, _ = analyze.check_mapping("ios", screen(discount_slot="promo.shipping"), None, {"disc%ount": MK["promo.discountAmount"]},
                                          {"disc%ount": "promo.discount"})
-        self.assertEqual(diffs[0]["signature"], "promo|MAPPING|disc%ount")
+        self.assertEqual(diffs[0]["signature"], "promo|MAPPING|disc%ount[found=promo.shipping]")
 
 
 class UiTests(unittest.TestCase):
@@ -133,7 +133,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(diffs[0]["class"], "UI")
         self.assertIn("web 44 px", diffs[0]["detail"])
         self.assertIn("ios 48 pt", diffs[0]["detail"])
-        self.assertEqual(diffs[0]["signature"], "promo|UI|promo.apply_button.height")
+        self.assertEqual(diffs[0]["signature"], "promo|UI|promo.apply_button.height[android=48,ios=48,web=44]")
 
     def test_one_moved_element_is_one_difference_not_a_flood(self):
         """Android has 8 more space before the button, so the button and everything below it sit 8 lower.

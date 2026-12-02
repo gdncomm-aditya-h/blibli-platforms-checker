@@ -32,6 +32,14 @@ def _matches(prop: str, expected, actual, tol: dict) -> bool:
     return str(expected).lower() == str(actual).lower() if prop == "color" else expected == actual
 
 
+def finding_text(f: dict) -> str:
+    unit = f" {f['unit']}" if f.get("unit") else ""
+    src = ", ".join(f.get("source") or []) or "the source"
+    if f.get("property") == "present":
+        return f"{f['element']} is missing; {src} says it is on the screen"
+    return f"{f['element']} {f['property']}: found {f.get('actual')}{unit}, {src} says {f.get('expected')}{unit}"
+
+
 def judge_region(platform, region, structure, traffic, markers, src, tolerances=None) -> dict:
     tol = dict(analyze.DEFAULT_TOLERANCES, **(tolerances or {}))
     out = {"platform": platform, "region": region, "verdict": "", "findings": [], "sources": sources.labels(src or {}),

@@ -73,3 +73,9 @@ See [examples/sample-run](examples/sample-run) for a synthetic example (placehol
 - Unit tests: `python3 -m unittest discover -s tests` (74 tests).
 - Checked live: iOS screenshot and video on a booted simulator.
 - Not yet checked live: the Android helpers, a full three-platform run, and posting to Jira. Do a dry run before the demo.
+
+## Two skills, one report page
+
+- `skills/platform-correctness`: judge each platform and screen region against Figma, the API spec and tickets (`sources.json`). Says what does not match and which source says so, never why.
+- `skills/platform-compare`: use those results to say `MATCH`, `PLATFORM DIFF`, `SHARED DEFECT` or `BLIND` (no source, low confidence), and record PM decisions in `decisions.json`.
+- `report/index.html` is mandatory for every run, and `parity-runs/index.html` lists all runs. Data shapes: `docs/schema/README.md`. Mock boundary: `docs/mock-adapter.md`. Plan: `docs/superpowers/plans/2026-12-02-parity-pilot-improvement-plan.md`. Layout mockup: `docs/mockups/report-page-mockup.html`.

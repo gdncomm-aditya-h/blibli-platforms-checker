@@ -7,7 +7,7 @@ These platform conventions are not parity bugs. Record them in `diffs` with `"al
 - Status bar: clock, battery, signal and notch or camera cutout.
 - Keyboard: the on-screen keyboard layout, its suggestions bar and its return key label.
 - Permission prompts: system dialogs for notifications, location, camera and tracking, and their wording.
-- Safe areas and fonts: different system fonts, spacing and safe-area insets with the same content.
+- System fonts and safe areas: the glyph shapes and the inset around the notch differ. Sizes and gaps are still measured in logical units (pt = dp = px) and compared with the tolerance in the config (`tolerances`, 1 unit by default). A gap or size outside the tolerance is a UI difference, not an allowed one.
 - Share sheet and system dialogs opened by the OS rather than the app.
 
-Not allowed (always a diff): different app wording, a missing or extra button, a different step order, or a different value (price, count, date, status).
+Not allowed (always a diff): spacing, size or colour beyond the tolerance, different app wording, a missing or extra button, a different step order, or a different value (price, count, date, status).

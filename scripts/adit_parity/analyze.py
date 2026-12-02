@@ -9,10 +9,11 @@
 from __future__ import annotations
 
 import functools
+import hashlib
 import json
 import os
 
-from . import evidence
+from . import decisions, evidence
 
 DEFAULT_TOLERANCES = {"size": 1.0, "gap": 1.0}
 AUTO = "auto"
@@ -20,6 +21,10 @@ AUTO = "auto"
 
 def fmt_number(value) -> str:
     return str(int(value)) if float(value).is_integer() else f"{value:.1f}"
+
+
+def fmt_value(value) -> str:
+    return fmt_number(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else str(value)
 
 
 def _region(name: str) -> str:
@@ -49,7 +54,7 @@ def check_mapping(platform, structure, traffic, markers, expected):
         in_traffic = _in_traffic(traffic, marker) if traffic is not None else None
         rows.append({"platform": platform, "field": field, "marker": marker, "expected": slot, "slots": shown, "in_traffic": in_traffic})
         def sig(cls, slot=slot, field=field):
-            return f"{_region(slot)}|{cls}|{field}"
+            return f"{_region(slot)}|{cls}|{field}[found={'+'.join(shown) or 'none'}]"
 
         ev = {"marker": marker, "expected": slot, "found": shown}
         if slot in shown:
@@ -87,7 +92,7 @@ def compare_ui(structures: dict, tolerances: dict | None = None):
         if max(values.values()) - min(values.values()) <= limit:
             return
         text = ", ".join(f"{p} {fmt_number(v)} {unit[p]}" for p, v in sorted(values.items()))
-        diffs.append(_diff("layout", "UI", values, f"{name} {label}: {text}", f"{_region(name)}|UI|{name}.{sig_suffix}",
+        diffs.append(_diff("layout", "UI", values, f"{name} {label}: {text}", f"{_region(name)}|UI|{name}.{sig_suffix}[{','.join(f'{p}={fmt_value(v)}' for p, v in sorted(values.items()))}]",
                            {"element": name, "property": label, "values": values}))
 
     for name in sorted(n for n, ps in seen.items() if len(ps) > 1):
@@ -101,7 +106,7 @@ def compare_ui(structures: dict, tolerances: dict | None = None):
         colors = {p: str(els[p][name]["style"]["color"]).lower() for p in ps if isinstance(els[p][name].get("style"), dict) and "color" in els[p][name]["style"]}
         if len(set(colors.values())) > 1:
             text = ", ".join(f"{p} {c}" for p, c in sorted(colors.items()))
-            diffs.append(_diff("layout", "UI", colors, f"{name} colour: {text}", f"{_region(name)}|UI|{name}.color", {"element": name, "property": "color", "values": colors}))
+            diffs.append(_diff("layout", "UI", colors, f"{name} colour: {text}", f"{_region(name)}|UI|{name}.color[{','.join(f'{p}={c}' for p, c in sorted(colors.items()))}]", {"element": name, "property": "color", "values": colors}))
 
     everywhere = [n for n, ps in seen.items() if len(ps) == len(els)]
     def rank(p):
@@ -116,7 +121,8 @@ def compare_ui(structures: dict, tolerances: dict | None = None):
     order = {p: rank(p) for p in els}
     if len({tuple(v) for v in order.values()}) > 1:
         diffs.append(_diff("order", "UI", els, "Elements are in a different top-to-bottom order: " + "; ".join(f"{p}: {' > '.join(o)}" for p, o in sorted(order.items())),
-                           f"{_region(everywhere[0]) if everywhere else '-'}|UI|order", {"order": order}))
+                           f"{_region(sorted(everywhere)[0]) if everywhere else '-'}|UI|order[{hashlib.sha1(json.dumps(order, sort_keys=True).encode()).hexdigest()[:8]}]",
+                           {"order": order}))
     elif everywhere:
         first = next(iter(order.values()))
         for a, b in zip(first, first[1:]):
@@ -125,7 +131,7 @@ def compare_ui(structures: dict, tolerances: dict | None = None):
     return diffs, measures
 
 
-def analyze_run(run_dir: str, tolerances: dict | None = None) -> dict:
+def analyze_run(run_dir: str, tolerances: dict | None = None, decided: dict | None = None) -> dict:
     from . import results
 
     path = os.path.join(run_dir, "results.json")
@@ -157,6 +163,7 @@ def analyze_run(run_dir: str, tolerances: dict | None = None) -> dict:
         found += ui
         for d in found:  # a difference someone marked allowed stays allowed when the analysis is run again
             d["allowed"] = bool(old_auto.get(d["signature"]))
+        decisions.apply(found, decided or {})
         step["diffs"] += found
         if rows:
             step["mapping"] = rows

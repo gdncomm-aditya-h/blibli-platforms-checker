@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import analyze, android, artifacts, config, correctness, devices, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
+from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
 
 
 def _finalize(args) -> int:
@@ -51,10 +51,13 @@ def _merge_preflight_mock(data: dict, run_dir: str) -> None:
 
 def _report(args) -> int:
     path = os.path.join(args.run_dir, "results.json")
-    data = results.finalize(results.load(path))
+    entries = decisions.load(args.decisions or (os.path.join(args.runs_root, decisions.FILE_NAME) if args.runs_root else None))
+    raw = results.load(path)
+    decisions.apply_to_results(raw, decisions.lookup(entries))  # so the page, report.md and the runs list agree
+    data = results.finalize(raw)
     _merge_preflight_mock(data, args.run_dir)
     results.save(path, data)
-    rd = report_data.build(data)
+    rd = report_data.build(data, entries)
     # The page is mandatory: build it before anything is written, so a failure leaves no half-finished report.
     try:
         page = render_html.render_html(rd, args.run_dir)
@@ -78,9 +81,21 @@ def _ingest(args) -> int:
     return 0
 
 
+def _tolerances(args):
+    return config.load_config(args.config).get("tolerances") if args.config and os.path.exists(args.config) else None
+
+
+def _decided(args) -> dict:
+    return decisions.lookup(decisions.load(args.decisions))
+
+
+def _compare(args) -> int:
+    print(json.dumps(compare.compare_run(args.run_dir, _tolerances(args), _decided(args))))
+    return 0
+
+
 def _analyze(args) -> int:
-    tolerances = config.load_config(args.config).get("tolerances") if args.config and os.path.exists(args.config) else None
-    totals = analyze.analyze_run(args.run_dir, tolerances)
+    totals = analyze.analyze_run(args.run_dir, _tolerances(args), _decided(args))
     print(json.dumps(totals))
     return 0
 
@@ -162,6 +177,7 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("report", help="finalize results and write the reports")
     p.add_argument("run_dir")
     p.add_argument("--runs-root", help="also rebuild <runs-root>/index.html, the list of all runs")
+    p.add_argument("--decisions", help="decisions.json (default: <runs-root>/decisions.json) shown in the Notes panel")
     p.set_defaults(func=_report)
 
     p = sub.add_parser("ingest", help="check and store a traffic or UI-structure file for one platform and step")
@@ -175,7 +191,14 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("analyze", help="sort differences into MAPPING, DATA and UI from the stored evidence")
     p.add_argument("run_dir")
     p.add_argument("--config", default="config.json")
+    p.add_argument("--decisions", help="decisions.json from the report page: decided differences are not raised again")
     p.set_defaults(func=_analyze)
+
+    p = sub.add_parser("compare", help="compare platforms using the correctness results (run correctness first)")
+    p.add_argument("run_dir")
+    p.add_argument("--config", default="config.json")
+    p.add_argument("--decisions", help="decisions.json from the report page: decided differences are not raised again")
+    p.set_defaults(func=_compare)
 
     p = sub.add_parser("correctness", help="judge each region on each platform against sources.json")
     p.add_argument("run_dir")

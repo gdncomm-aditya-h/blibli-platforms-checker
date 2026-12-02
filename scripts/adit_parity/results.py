@@ -12,6 +12,16 @@ def applicable(step: dict) -> list:
     return step.get("applies_to") or list(step.get("results") or {})
 
 
+def step_differences(step: dict) -> list:
+    """The differences that count for a step. Once `compare` has run, its differences replace the auto ones from
+    `analyze` (they describe the same things per platform); hand-written differences always stay."""
+    comparison = step.get("comparison")
+    if not comparison:
+        return list(step.get("diffs", []))
+    kept = [d for d in step.get("diffs", []) if d.get("source") != "auto"]
+    return kept + [d for res in comparison.values() for d in res.get("differences", [])]
+
+
 def compute_verdict(step: dict) -> str:
     applies = applicable(step)
     if len(applies) < 2:
@@ -25,8 +35,8 @@ def compute_verdict(step: dict) -> str:
         return "MISSING"
     if any(not e.get("shot") for e in entries):
         return "BLOCKED"  # a pass needs screenshot evidence
-    open_diffs = [d for d in step.get("diffs", []) if not d.get("allowed", False)]
-    if any(d.get("class") == "DATA" for d in open_diffs):
+    open_diffs = [d for d in step_differences(step) if not d.get("allowed", False)]
+    if any(r.get("outcome") == "BLOCKED" for r in (step.get("comparison") or {}).values()) or any(d.get("class") == "DATA" for d in open_diffs):
         return "BLOCKED"  # the mock did not apply, so the screens cannot be judged
     if open_diffs:
         return "DIFF"

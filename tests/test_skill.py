@@ -36,10 +36,14 @@ class SkillTests(unittest.TestCase):
                 cli.main([sub, "--help"])
             self.assertEqual(cm.exception.code, 0, sub)
 
-    def test_correctness_skill_is_valid_and_its_commands_exist(self):
-        path = os.path.join(helpers.ROOT, "skills", "platform-correctness", "SKILL.md")
+    def test_both_skills_are_valid_and_their_commands_exist(self):
+        for folder, name in (("platform-correctness", "adit-platform-correctness"), ("platform-compare", "adit-platform-compare")):
+            self.check_skill(folder, name)
+
+    def check_skill(self, folder, name):
+        path = os.path.join(helpers.ROOT, "skills", folder, "SKILL.md")
         text = read(path)
-        self.assertIn("name: adit-platform-correctness", text.split("---")[1])
+        self.assertIn(f"name: {name}", text.split("---")[1])
         for sub in set(re.findall(r"run\.py (\w[\w-]*)", text)):
             with self.assertRaises(SystemExit) as cm:
                 cli.main([sub, "--help"])

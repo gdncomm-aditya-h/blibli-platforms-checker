@@ -31,9 +31,26 @@ def validate(data: dict) -> None:
         raise ReportDataError("report data: summary does not match the step verdicts")
 
 
-def build(finalized: dict) -> dict:
-    """finalized must come from results.finalize; the result is a validated copy."""
+def open_differences(data: dict) -> list:
+    """Differences that still count against the run: not allowed and not decided. One entry per signature;
+    if the same signature is allowed anywhere, it is allowed."""
+    seen, out = set(), []
+    for step in data.get("steps", []):
+        for d in results_mod.step_differences(step):
+            sig = d.get("signature")
+            if sig:
+                if sig in seen:
+                    continue
+                seen.add(sig)
+            if not d.get("allowed"):
+                out.append(d)
+    return out
+
+
+def build(finalized: dict, decisions: list | None = None) -> dict:
+    """finalized must come from results.finalize; the result is a validated copy. decisions are kept for the notes panel."""
     out = copy.deepcopy(finalized)
+    out["decisions"] = list(decisions or [])
     out.setdefault("run", {})
     out.setdefault("platforms", {})
     out["report_version"] = REPORT_VERSION

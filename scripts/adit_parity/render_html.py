@@ -5,12 +5,13 @@ Each panel is built on its own. A panel that fails shows an error box and the re
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import urllib.parse
 import zipfile
 
-from . import analyze, report_data
+from . import analyze, correctness, decisions, evidence, report_data
 from . import results as results_mod
 
 CSS = """
@@ -60,6 +61,9 @@ section.panel>h2{margin:0 0 4px;font-size:17px}
 .node.warn rect{fill:var(--warnbg);stroke:var(--warn)}.node.info rect{fill:var(--infobg);stroke:var(--info)}
 .node.root rect{fill:var(--card);stroke:var(--line)}.tree path{fill:none;stroke:var(--mute);stroke-width:1.5}
 .why{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.note select,.note textarea,#who{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;margin-top:6px}
+.note textarea{width:100%;min-height:54px;display:block}
 .diffs{padding-left:18px}.diffs li.bad{color:var(--bad)}.diffs li.ok{color:var(--mute)}
 .err{border:1px solid var(--bad);background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -133,7 +137,8 @@ def _summary_panel(data: dict) -> str:
     kv = (f'<dl class="kv"><dt>Ticket</dt><dd>{_e(run.get("ticket") or "-")}</dd>'
           f'<dt>Environment</dt><dd>{_e(run.get("environment") or "-")}</dd>'
           f'<dt>Started</dt><dd>{_e(run.get("started_at") or "-")}</dd>'
-          f'<dt>Platforms</dt><dd>{platforms}</dd><dt>Mock</dt><dd>{mock_html}</dd></dl>')
+          f'<dt>Platforms</dt><dd>{platforms}</dd><dt>Mock</dt><dd>{mock_html}</dd>'
+          f'<dt>Open differences</dt><dd>{len(report_data.open_differences(data))}</dd></dl>')
     return _panel("summary", f"Platform parity: {title}", f'<div class="stats">{stats}</div>{kv}')
 
 
@@ -160,7 +165,7 @@ def _step_html(step: dict, run_dir: str) -> str:
             cls = "ok" if d.get("allowed") else "bad"
             note = " (allowed)" if d.get("allowed") else ""
             klass = f'<span class="chip cls-{_slug(d["class"])}">{_e(d["class"])}</span> ' if d.get("class") else ""
-            out.append(f'<li class="{cls}">{klass}<b>{_e(d["aspect"])}</b>{note}: {_e(d["detail"])}</li>')
+            out.append(f'<li class="{cls}">{klass}<b>{_e(d["aspect"])}</b>{note}: {_e(d["detail"])}{_decision_chip(d)}</li>')
         out.append("</ul>")
     if step.get("measures"):
         out.append(_measures_html(step["measures"]))
@@ -177,9 +182,29 @@ def _measures_html(measures: dict) -> str:
     return f'<table class="meas"><thead><tr><th>Element (w × h)</th>{head}</tr></thead><tbody>{rows}</tbody></table>'
 
 
+def _decision_chip(d: dict) -> str:
+    return f' <span class="chip cls-{"UI" if d.get("allowed") else "MAPPING"}">{_e(d["decision"])}</span>' if d.get("decision") else ""
+
+
+def _outcomes_html(data: dict) -> str:
+    rows = ""
+    for step in data.get("steps", []):
+        for region, res in sorted((step.get("comparison") or {}).items()):
+            verdicts = " ".join(f"{_e(p)} {_chip(v)}" for p, v in sorted(res["verdicts"].items()))
+            low = ' <span class="chip">low confidence</span>' if res.get("confidence") == "low" else ""
+            diffs = "".join(f'<li class="{"ok" if d.get("allowed") else "bad"}"><span class="chip cls-{_slug(d["class"])}">{_e(d["class"])}</span> '
+                            f'{_e(d["detail"])}{_decision_chip(d)}</li>' for d in res.get("differences", []))
+            rows += (f'<tr><td>{_e(step["id"])}</td><td>{_e(region)}</td><td>{_chip(res["outcome"])}{low}</td><td>{verdicts}</td>'
+                     f'<td>{_e(res.get("detail", ""))}<ul class="diffs">{diffs}</ul></td></tr>')
+    if not rows:
+        return ""
+    return ('<h3>Outcome per region</h3><table><thead><tr><th>Step</th><th>Region</th><th>Outcome</th><th>Per platform</th><th>Detail</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table><h3>Steps</h3>')
+
+
 def _compare_panel(data: dict, run_dir: str) -> str:
     steps = data.get("steps", [])
-    body = "".join(_step_html(s, run_dir) for s in steps) if steps else "<p>No steps were run.</p>"
+    body = _outcomes_html(data) + ("".join(_step_html(s, run_dir) for s in steps) if steps else "<p>No steps were run.</p>")
     return _panel("compare", "Compare", body, "Same step on every applicable platform, with the screenshot and what was seen.")
 
 
@@ -243,14 +268,6 @@ def _regions_panel(data: dict, run_dir: str) -> str:
     return _panel("regions", "Region diagram", "".join(blocks), "Each box is a region of the screen, coloured by its worst verdict across platforms. Hover for each platform.")
 
 
-def _finding_text(f: dict) -> str:
-    unit = f" {f['unit']}" if f.get("unit") else ""
-    src = ", ".join(f.get("source") or []) or "the source"
-    if f.get("property") == "present":
-        return f"{f['element']} is missing; {src} says it is on the screen"
-    return f"{f['element']} {f['property']}: found {f.get('actual')}{unit}, {src} says {f.get('expected')}{unit}"
-
-
 def _sources_panel(data: dict, run_dir: str) -> str:
     rows = ""
     for step in data.get("steps", []):
@@ -262,7 +279,7 @@ def _sources_panel(data: dict, run_dir: str) -> str:
                 res = per[p]
                 if res.get("reason"):
                     why.append(f"{p}: {res['reason']}")
-                why += [f"{p}: {_finding_text(f)}" for f in res.get("findings", [])]
+                why += [f"{p}: {correctness.finding_text(f)}" for f in res.get("findings", [])]
                 why += [f"{p}: {c['element']} {c['property']}: " + " vs ".join(f"{k} {v}" for k, v in c["values"].items())
                         for c in res.get("conflicts", [])]
             why_html = '<ul class="why">' + "".join(f"<li>{_e(w)}</li>" for w in dict.fromkeys(why)) + "</ul>" if why else "-"
@@ -273,6 +290,68 @@ def _sources_panel(data: dict, run_dir: str) -> str:
     table = ('<table><thead><tr><th>Step</th><th>Region</th><th>Sources used</th><th>Verdict</th><th>Why</th></tr></thead>'
              f'<tbody>{rows}</tbody></table>')
     return _panel("sources", "Sources", table, "What each verdict was judged against. Sources that disagree are listed, not resolved.")
+
+
+NOTES_JS = """
+(function(){var box=document.getElementById('notes');if(!box)return;
+var key='pp-notes:'+location.pathname,store={},saved=document.getElementById('saved'),who=document.getElementById('who');
+try{store=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+var existing=[];try{existing=JSON.parse(document.getElementById('existing').textContent)}catch(e){}
+var old={};existing.forEach(function(e){old[e.signature]=e});
+function mark(t,c){saved.textContent=t;saved.className='chip '+c}
+box.querySelectorAll('.note').forEach(function(n){
+var sig=n.dataset.sig,sel=n.querySelector('select'),ta=n.querySelector('textarea');
+var base=JSON.stringify([sel.value,ta.value]),s=store[sig];
+if(s&&s.b===base){sel.value=s.d;ta.value=s.t}
+function keep(){if(JSON.stringify([sel.value,ta.value])===base)delete store[sig];else store[sig]={d:sel.value,t:ta.value,b:base};
+try{localStorage.setItem(key,JSON.stringify(store))}catch(e){}mark('not exported yet','verdict-UNVERIFIABLE')}
+sel.onchange=keep;ta.oninput=keep});
+document.getElementById('export').onclick=function(){var by={};existing.forEach(function(e){by[e.signature]=e});
+var day=new Date().toISOString().slice(0,10);
+box.querySelectorAll('.note').forEach(function(n){var sig=n.dataset.sig,d=n.querySelector('select').value,t=n.querySelector('textarea').value,o=old[sig];
+if(!d){delete by[sig];return}
+if(o&&o.decision===d&&(o.note||'')===t)return;
+by[sig]={signature:sig,decision:d,note:t,by:who.value||(o&&o.by)||'',date:day}});
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.keys(by).map(function(k){return by[k]}),null,2)],{type:'application/json'}));
+a.download='decisions.json';a.click();mark('exported','verdict-CORRECT')};
+who.value=(function(){try{return localStorage.getItem('pp-who')||''}catch(e){return ''}})();
+who.onchange=function(){try{localStorage.setItem('pp-who',who.value)}catch(e){}}})();
+"""
+
+
+def _json_in_script(value) -> str:
+    return json.dumps(value).replace("<", "\\u003c")
+
+
+def _differences(data: dict) -> list:
+    seen, out = set(), []
+    for step in data.get("steps", []):
+        for d in results_mod.step_differences(step):
+            sig = d.get("signature")
+            if sig and sig not in seen:
+                seen.add(sig)
+                out.append((step["id"], d))
+    return out
+
+
+def _notes_panel(data: dict, run_dir: str) -> str:
+    current = {e["signature"]: e for e in data.get("decisions", [])}
+    rows = ""
+    for sid, d in _differences(data):
+        entry = current.get(d["signature"]) or {}
+        have = entry.get("decision", d.get("decision", ""))
+        options = "".join(f'<option value="{_e(v)}"{" selected" if v == have else ""}>{_e(v or "No decision")}</option>'
+                          for v in ("",) + decisions.DECISIONS)
+        rows += (f'<div class="note" data-sig="{_e(d["signature"])}"><div><span class="chip cls-{_slug(d.get("class", "UI"))}">{_e(d.get("class", "diff"))}</span> '
+                 f'<b>{_e(sid)}</b> {_e(d["detail"])}</div><select aria-label="Decision" autocomplete="off">{options}</select>'
+                 f'<textarea placeholder="Note for Dev or PM" aria-label="Note" autocomplete="off">{_e(entry.get("note", ""))}</textarea></div>')
+    if not rows:
+        return _panel("notes", "Notes and decisions", "<p>No differences to decide on.</p>")
+    body = (f'<div id="notes">{rows}</div><p><label>Your name <input id="who" type="text"></label> '
+            '<button class="t" id="export" type="button">Export decisions</button> <span id="saved" class="chip">no changes</span></p>'
+            f'<script type="application/json" id="existing">{_json_in_script(data.get("decisions", []))}</script><script>{NOTES_JS}</script>')
+    return _panel("notes", "Notes and decisions", body,
+                  "Decide on each difference. Notes are kept in this browser. Export writes decisions.json: put it in the runs folder and the next run will not raise decided differences again.")
 
 
 def _evidence_panel(data: dict, run_dir: str) -> str:
@@ -289,6 +368,7 @@ PANELS = (
     ("regions", "Region diagram", _regions_panel),
     ("data", "Data", _data_panel),
     ("sources", "Sources", _sources_panel),
+    ("notes", "Notes and decisions", _notes_panel),
     ("evidence", "Evidence", _evidence_panel),
 )
 
@@ -301,26 +381,38 @@ def render_html(data: dict, run_dir: str) -> str:
     return _page(f"Platform parity: {title}", nav, body)
 
 
-def render_runs_home(runs: list) -> str:
+def render_runs_home(runs: list, decided: list | None = None, error: str = "") -> str:
     """runs: [(relative folder, report data)] from report_data.load_runs."""
     rows = []
     for rel, data in runs:
         run = data.get("run", {})
         link = "/".join(urllib.parse.quote(part) for part in rel.replace(os.sep, "/").split("/")) + "/report/index.html"
         counts = " ".join(f"{_e(v)} {_e(n)}" for v, n in data.get("summary", {}).items() if n)
+        open_n = len(report_data.open_differences(data))
         rows.append(f'<tr><td><a href="{_e(link)}">{_e(run.get("ticket") or rel)}</a></td><td>{_e(run.get("title") or "-")}</td>'
                     f'<td>{_e(run.get("started_at") or "-")}</td><td>{_e(", ".join(data.get("platforms", {})) or "-")}</td>'
-                    f'<td>{counts or "-"}</td></tr>')
-    table = ("<table><thead><tr><th>Ticket</th><th>Title</th><th>Started</th><th>Platforms</th><th>Result</th></tr></thead>"
+                    f'<td>{counts or "-"}</td><td>{open_n}</td></tr>')
+    table = ("<table><thead><tr><th>Ticket</th><th>Title</th><th>Started</th><th>Platforms</th><th>Result</th><th>Open differences</th></tr></thead>"
              f'<tbody>{"".join(rows)}</tbody></table>') if rows else "<p>No runs yet.</p>"
     body = _panel("runs", "All runs", table, "One row per run, newest first. Rebuilt after every run.")
+    if error:
+        body += _panel("decisions", "Decision log", f'<div class="err">{_e(error)}</div>')
+    else:
+        log = "".join(f'<tr><td><code>{_e(d["signature"])}</code></td><td>{_e(d["decision"])}</td><td>{_e(d.get("note", ""))}</td>'
+                      f'<td>{_e(d.get("by", ""))} {_e(d.get("date", ""))}</td></tr>' for d in decided or [])
+        body += _panel("decisions", "Decision log", ("<table><thead><tr><th>Difference</th><th>Decision</th><th>Note</th><th>By</th></tr></thead>"
+                       f"<tbody>{log}</tbody></table>") if log else "<p>No decisions yet.</p>",
+                       "From decisions.json in the runs folder. A decided difference is not raised again.")
     return _page("Parity Pilot runs", "", body, single=True)
 
 
 def write_runs_home(runs_root: str) -> str:
     os.makedirs(runs_root, exist_ok=True)
     path = os.path.join(runs_root, "index.html")
-    page = render_runs_home(report_data.load_runs(runs_root))
+    try:
+        page = render_runs_home(report_data.load_runs(runs_root), decisions.load(os.path.join(runs_root, decisions.FILE_NAME)))
+    except (evidence.EvidenceError, ValueError) as exc:  # a bad decisions file must not stop the list of runs
+        page = render_runs_home(report_data.load_runs(runs_root), error=f"decisions.json could not be read: {exc}")
     with open(path, "w") as f:
         f.write(page)
     return path
