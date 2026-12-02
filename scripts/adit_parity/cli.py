@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
+from . import android, artifacts, config, devices, ios, mock, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
 
 
 def _finalize(args) -> int:
@@ -36,9 +36,23 @@ def _android_tap(args) -> int:
     return 0 if android.tap_text(_android_serial(config.load_config(args.config)), args.text) else 1
 
 
+def _merge_preflight_mock(data: dict, run_dir: str) -> None:
+    """Fill run.mock from preflight.json unless the results already say."""
+    pf_path = os.path.join(run_dir, "preflight.json")
+    run = data.setdefault("run", {})
+    if "mock" in run or not os.path.exists(pf_path):
+        return
+    with open(pf_path) as f:
+        saved = json.load(f)
+    found = {p: e["mock"] for p, e in saved.items() if isinstance(e, dict) and "mock" in e}
+    if found:
+        run["mock"] = found
+
+
 def _report(args) -> int:
     path = os.path.join(args.run_dir, "results.json")
     data = results.finalize(results.load(path))
+    _merge_preflight_mock(data, args.run_dir)
     results.save(path, data)
     rd = report_data.build(data)
     # The page is mandatory: build it before anything is written, so a failure leaves no half-finished report.
@@ -56,6 +70,11 @@ def _report(args) -> int:
     render_html.make_zip(args.run_dir)
     if args.runs_root:
         render_html.write_runs_home(args.runs_root)
+    return 0
+
+
+def _markers(args) -> int:
+    print(json.dumps(mock.write_markers(args.run_dir, args.fields), indent=2))
     return 0
 
 
@@ -87,6 +106,12 @@ def _jira(args) -> int:
 def _preflight(args) -> int:
     report = preflight.run_preflight(config.load_config(args.config), {"ios": args.ios, "android": args.android})
     print(preflight.format_table(report))
+    if args.run_dir:
+        os.makedirs(args.run_dir, exist_ok=True)
+        slim = {p: {k: e.get(k) for k in ("ready", "mock", "device") if k in e} for p, e in report.items()}
+        with open(os.path.join(args.run_dir, "preflight.json"), "w") as f:
+            json.dump(slim, f, indent=2)
+            f.write("\n")
     return 0 if all(entry["ready"] for entry in report.values()) else 2
 
 
@@ -111,6 +136,11 @@ def main(argv: list[str]) -> int:
     p.add_argument("run_dir")
     p.add_argument("--runs-root", help="also rebuild <runs-root>/index.html, the list of all runs")
     p.set_defaults(func=_report)
+
+    p = sub.add_parser("markers", help="write markers.json: one unique marker value per API field, for the mock")
+    p.add_argument("run_dir")
+    p.add_argument("--fields", nargs="+", required=True, help="API field names, for example promo.discountAmount")
+    p.set_defaults(func=_markers)
 
     p = sub.add_parser("runs-index", help="rebuild the page that lists all runs")
     p.add_argument("runs_root")
@@ -143,6 +173,7 @@ def main(argv: list[str]) -> int:
     p.set_defaults(func=_record)
 
     p = sub.add_parser("preflight", help="check artifacts, devices and the web URL")
+    p.add_argument("--run-dir", help="also save the result as <run-dir>/preflight.json, so the report can show the mock status")
     p.add_argument("--ios")
     p.add_argument("--android")
     _add_config(p)

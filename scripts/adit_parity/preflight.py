@@ -4,7 +4,7 @@ import dataclasses
 import urllib.error
 import urllib.request
 
-from . import android, artifacts, devices, ios, runner
+from . import android, artifacts, devices, ios, mock, runner
 
 
 def http_reachable(url: str) -> bool:
@@ -48,16 +48,26 @@ def run_preflight(cfg: dict, given: dict, run=runner.run, http_check=http_reacha
         url = cfg["web"].get("url", "")
         ok = bool(url) and http_check(url)
         report["web"] = {"ready": ok, "problems": [] if ok else [f"web: {url or 'no url'} is not reachable"], "url": url}
+    if "mock" in cfg:
+        # A mock that is configured but off on one platform means that platform would show different data: do not start.
+        for platform, entry in report.items():
+            entry["mock"], reason = mock.check(cfg, platform, run)
+            if entry["mock"] == mock.INACTIVE:
+                entry["ready"] = False
+                entry["problems"].append(f"{platform}: mock is not active ({reason})")
     return report
 
 
 def format_table(report: dict) -> str:
-    rows = ["platform | ready | artifact | device | problems"]
+    with_mock = any("mock" in entry for entry in report.values())
+    rows = ["platform | ready | artifact | device | " + ("mock | " if with_mock else "") + "problems"]
     for platform, entry in report.items():
         res = entry.get("resolution", {})
         artifact = res.get("path") or ("build" if res.get("kind") == "build" else entry.get("url", "-"))
-        rows.append(" | ".join([platform, "yes" if entry["ready"] else "NO", str(artifact),
-                                str(entry.get("device") or "-"), "; ".join(entry["problems"]) or "-"]))
+        cells = [platform, "yes" if entry["ready"] else "NO", str(artifact), str(entry.get("device") or "-")]
+        if with_mock:
+            cells.append(entry.get("mock", "-"))
+        rows.append(" | ".join(cells + ["; ".join(entry["problems"]) or "-"]))
     return "\n".join(rows)
 
 

@@ -33,10 +33,14 @@ Then ask which extras they want: PowerPoint (default no), Jira comment (default 
 
 Config comes from `config.json` in the working folder (copy `config.example.json`).
 
-1. Run `run.py preflight --config config.json [--ios PATH] [--android PATH]`. It checks the artifact, the device and the web URL, and prints a table.
+0. Create the run folder first (its path is in section 4) so preflight can save into it.
+1. Run `run.py preflight --config config.json --run-dir <run folder> [--ios PATH] [--android PATH]`. It checks the artifact, the device and the web URL, and prints a table.
 2. Artifact priority: an existing .ipa/.app/.apk (given by the QA or found in `artifact_globs`); else build from `project_path`; else ask the QA. An iOS `.ipa` that is a device build cannot run on a simulator, so it is skipped and the project is built.
-3. If several simulators or devices are available, `preflight` stops and lists them. Ask the QA which one and set it in the config (`ios.simulator`, `android.device`).
-4. For each mobile platform run `run.py prepare ios|android --config config.json [--artifact PATH]` (pass the same path the QA gave to `preflight`). It builds if needed, installs and launches, and prints the device id and artifact.
+3. If `config.json` has a `mock` section, `preflight` also checks that the mock is active on each platform (see `docs/mock-adapter.md`). A platform with the mock off is not ready: stop and tell the QA. `--run-dir` saves the result as `preflight.json`, and `report` copies the mock status into the report by itself.
+4. If several simulators or devices are available, `preflight` stops and lists them. Ask the QA which one and set it in the config (`ios.simulator`, `android.device`).
+5. For each mobile platform run `run.py prepare ios|android --config config.json [--artifact PATH]` (pass the same path the QA gave to `preflight`). It builds if needed, installs and launches, and prints the device id and artifact.
+
+When the mock is used, run `run.py markers <run folder> --fields <API field names>` once and give the values in `markers.json` to the mocker. See `docs/mock-adapter.md`.
 
 ## 3. Login pause
 

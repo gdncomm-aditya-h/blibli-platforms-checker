@@ -119,10 +119,14 @@ def _summary_panel(data: dict) -> str:
     title = run.get("title") or run.get("ticket") or "Parity run"
     stats = "".join(f'<div class="stat"><b>{_e(count)}</b>{_chip(verdict)}</div>' for verdict, count in data.get("summary", {}).items())
     platforms = ", ".join(_e(p) for p in data.get("platforms", {})) or "-"
+    mock = run.get("mock") or {}
+    mock_html = (" ".join(f'<span class="chip verdict-{"CORRECT" if st == "active" else "UNVERIFIABLE"}">{_e(p)} {_e(st)}</span>'
+                          for p, st in mock.items())
+                 if mock else "not checked: data may differ between platforms")
     kv = (f'<dl class="kv"><dt>Ticket</dt><dd>{_e(run.get("ticket") or "-")}</dd>'
           f'<dt>Environment</dt><dd>{_e(run.get("environment") or "-")}</dd>'
           f'<dt>Started</dt><dd>{_e(run.get("started_at") or "-")}</dd>'
-          f'<dt>Platforms</dt><dd>{platforms}</dd></dl>')
+          f'<dt>Platforms</dt><dd>{platforms}</dd><dt>Mock</dt><dd>{mock_html}</dd></dl>')
     return _panel("summary", f"Platform parity: {title}", f'<div class="stats">{stats}</div>{kv}')
 
 

@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import re
 
+from . import mock
+
 SECRET_WORDS = ("password", "passwd", "pwd", "token", "secret", "credential", "apikey", "api_key")
 URL_USERINFO = re.compile(r"://[^/@\s]+:[^/@\s]*@")
 
@@ -28,4 +30,5 @@ def load_config(path: str) -> dict:
     with open(path) as f:
         cfg = json.load(f)
     _check(cfg)
+    mock.validate_config(cfg)
     return cfg
