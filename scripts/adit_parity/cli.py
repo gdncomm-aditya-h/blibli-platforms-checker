@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_jira, render_md, results, runner
+from . import android, artifacts, config, devices, ios, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
 
 
 def _finalize(args) -> int:
@@ -40,13 +40,27 @@ def _report(args) -> int:
     path = os.path.join(args.run_dir, "results.json")
     data = results.finalize(results.load(path))
     results.save(path, data)
+    rd = report_data.build(data)
+    # The page is mandatory: build it before anything is written, so a failure leaves no half-finished report.
+    try:
+        page = render_html.render_html(rd, args.run_dir)
+    except Exception as exc:
+        print(f"error: could not build report/index.html: {type(exc).__name__}: {exc}")
+        return 2
+    report_data.write(args.run_dir, rd)
+    os.makedirs(os.path.join(args.run_dir, "report"), exist_ok=True)
+    with open(os.path.join(args.run_dir, "report", "index.html"), "w") as f:
+        f.write(page)
     with open(os.path.join(args.run_dir, "report.md"), "w") as f:
-        f.write(render_md.render_md(data, args.run_dir))
-    if not args.no_html:
-        os.makedirs(os.path.join(args.run_dir, "report"), exist_ok=True)
-        with open(os.path.join(args.run_dir, "report", "index.html"), "w") as f:
-            f.write(render_html.render_html(data, args.run_dir))
+        f.write(render_md.render_md(rd, args.run_dir))
     render_html.make_zip(args.run_dir)
+    if args.runs_root:
+        render_html.write_runs_home(args.runs_root)
+    return 0
+
+
+def _runs_index(args) -> int:
+    print(render_html.write_runs_home(args.runs_root))
     return 0
 
 
@@ -95,8 +109,12 @@ def main(argv: list[str]) -> int:
 
     p = sub.add_parser("report", help="finalize results and write the reports")
     p.add_argument("run_dir")
-    p.add_argument("--no-html", action="store_true")
+    p.add_argument("--runs-root", help="also rebuild <runs-root>/index.html, the list of all runs")
     p.set_defaults(func=_report)
+
+    p = sub.add_parser("runs-index", help="rebuild the page that lists all runs")
+    p.add_argument("runs_root")
+    p.set_defaults(func=_runs_index)
 
     p = sub.add_parser("jira", help="print the Jira comment text for a run")
     p.add_argument("run_dir")
@@ -140,6 +158,6 @@ def main(argv: list[str]) -> int:
     try:
         return args.func(args)
     except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
-            runner.CommandError, FileNotFoundError, json.JSONDecodeError) as exc:
+            runner.CommandError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"error: {exc}")
         return 2

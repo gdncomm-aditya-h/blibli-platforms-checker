@@ -37,7 +37,7 @@ class RenderHtmlTests(unittest.TestCase):
         self.data["steps"][0]["results"]["ios"]["observed"]["texts"] = ["<script>alert(1)</script>"]
         html = render_html.render_html(self.data, self.run_dir)
         self.assertIn("&lt;script&gt;", html)
-        self.assertNotIn("<script", html)
+        self.assertNotIn("<script>alert", html)
 
     def test_no_absolute_paths_in_html(self):
         self.assertNotIn(self.run_dir, self.html)

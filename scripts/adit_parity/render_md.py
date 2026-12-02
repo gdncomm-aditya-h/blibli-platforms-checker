@@ -12,7 +12,7 @@ def esc(text: str) -> str:
 def render_md(data: dict, run_dir: str | None = None) -> str:
     run = data.get("run", {})
     title = esc(run.get("title") or run.get("ticket") or "Parity run")
-    out = [f"# Platform parity: {title}", ""]
+    out = [f"# Platform parity: {title}", "", "Full report with side-by-side evidence: `report/index.html`.", ""]
     out.append(f"Ticket: {esc(run.get('ticket') or '-')} · Environment: {esc(run.get('environment') or '-')}"
                f" · Started: {esc(run.get('started_at') or '-')}")
     out += ["", "| Verdict | Count |", "|---|---|"]

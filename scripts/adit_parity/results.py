@@ -3,6 +3,9 @@ from __future__ import annotations
 import json
 
 VERDICTS = ("MATCH", "DIFF", "MISSING", "BLOCKED", "N/A")
+SKILL1_VERDICTS = ("CORRECT", "INCORRECT-UI", "INCORRECT-MAPPING", "UNVERIFIABLE", "BLOCKED", "N/A")
+SKILL2_OUTCOMES = ("MATCH", "PLATFORM DIFF", "SHARED DEFECT", "BLIND DIFF", "BLIND MATCH", "BLOCKED", "N/A")
+SCHEMA_VERSION = 2  # a results.json without schema_version is version 1 and still loads
 
 
 def applicable(step: dict) -> list:
@@ -33,6 +36,7 @@ def finalize(data: dict) -> dict:
         step["verdict"] = compute_verdict(step)
         summary[step["verdict"]] += 1
     data["summary"] = summary
+    data["schema_version"] = SCHEMA_VERSION
     return data
 
 

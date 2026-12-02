@@ -38,7 +38,7 @@ class RenderMdTests(unittest.TestCase):
         run_dir = tempfile.mkdtemp()
         data = helpers.sample_results()
         results.save(os.path.join(run_dir, "results.json"), data)
-        self.assertEqual(cli.main(["report", run_dir, "--no-html"]), 0)
+        self.assertEqual(cli.main(["report", run_dir]), 0)
         self.assertTrue(os.path.exists(os.path.join(run_dir, "report.md")))
 
 

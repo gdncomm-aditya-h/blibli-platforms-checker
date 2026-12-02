@@ -1,26 +1,78 @@
+"""The report page. index.html is the primary output of every run: one self-contained file, no network.
+
+Each panel is built on its own. A panel that fails shows an error box and the rest of the page still renders.
+"""
 from __future__ import annotations
 
 import html
 import os
 import re
+import urllib.parse
 import zipfile
 
+from . import report_data
 from . import results as results_mod
 
 CSS = """
-body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:24px;color:#1b1b1f;background:#f6f7f9}
-h1{margin:0 0 4px}.meta{color:#666;margin-bottom:16px}
-.banner{display:flex;gap:12px;margin:16px 0 24px}
-.pill{padding:8px 16px;border-radius:8px;font-weight:600;background:#e4e6eb}
-.pill.verdict-MATCH{background:#d6f5df}.pill.verdict-DIFF{background:#ffd9d9}
-.pill.verdict-MISSING{background:#ffe9c2}.pill.verdict-BLOCKED{background:#e2d9ff}
-.step{background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border-left:6px solid #aaa}
-.step.verdict-MATCH{border-color:#2e9e57}.step.verdict-DIFF{border-color:#d93636}
-.step.verdict-MISSING{border-color:#e09b1a}.step.verdict-BLOCKED{border-color:#7a5af8}
-.cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}
-.col img,.col video{max-width:100%;border:1px solid #ddd;border-radius:6px}
-.none{padding:40px 8px;text-align:center;background:#eee;border-radius:6px;color:#777}
-.diffs li.bad{color:#b42318}.diffs li.ok{color:#666}
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#5b6577;--line:#e2e6ee;--accent:#2563eb;
+--ok:#157f4b;--okbg:#e3f5ec;--bad:#b42318;--badbg:#fdeceb;--warn:#9a6700;--warnbg:#fff4d6;--info:#5b3fc4;--infobg:#efeafc;
+--cache:#0e7490;--cachebg:#dff3f8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12151c;--card:#1b1f29;--ink:#e8ebf2;--mute:#9aa4b8;--line:#2d3342;--accent:#6b9bff;
+--ok:#5fd39a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c14e;--warnbg:#3a2f10;--info:#b7a3ff;--infobg:#2a2250;
+--cache:#6dd3ea;--cachebg:#10303a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12151c;--card:#1b1f29;--ink:#e8ebf2;
+--mute:#9aa4b8;--line:#2d3342;--accent:#6b9bff;--ok:#5fd39a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c14e;
+--warnbg:#3a2f10;--info:#b7a3ff;--infobg:#2a2250;--cache:#6dd3ea;--cachebg:#10303a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:16px;
+align-items:center;padding:10px 20px;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:20px}
+.layout.single{grid-template-columns:1fr;max-width:1100px}
+nav.side{position:sticky;top:64px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.side a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav.side a:hover{background:var(--line)}
+main{min-width:0}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+section.panel>h2{margin:0 0 4px;font-size:17px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:13px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--line);color:var(--mute)}
+.chip.verdict-MATCH,.chip.verdict-CORRECT{background:var(--okbg);color:var(--ok)}
+.chip.verdict-DIFF,.chip.verdict-INCORRECT-UI,.chip.verdict-INCORRECT-MAPPING,.chip.verdict-PLATFORM-DIFF{background:var(--badbg);color:var(--bad)}
+.chip.verdict-MISSING,.chip.verdict-UNVERIFIABLE,.chip.verdict-BLIND-DIFF,.chip.verdict-BLIND-MATCH{background:var(--warnbg);color:var(--warn)}
+.chip.verdict-BLOCKED,.chip.verdict-SHARED-DEFECT{background:var(--infobg);color:var(--info)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:22px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.step{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.step.verdict-MATCH{border-left-color:var(--ok);background:var(--card)}.step.verdict-DIFF{border-left-color:var(--bad);background:var(--card)}
+.step.verdict-MISSING{border-left-color:var(--warn);background:var(--card)}.step.verdict-BLOCKED{border-left-color:var(--info);background:var(--card)}
+.step h3{margin:0 0 4px;font-size:15px}
+.cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}.col h4{margin:8px 0}
+.col img,.col video{max-width:100%;border:1px solid var(--line);border-radius:6px}
+.none{padding:40px 8px;text-align:center;background:var(--bg);border-radius:6px;color:var(--mute)}
+.diffs{padding-left:18px}.diffs li.bad{color:var(--bad)}.diffs li.ok{color:var(--mute)}
+.err{border:1px solid var(--bad);background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+button.t{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:static;flex-direction:row;flex-wrap:wrap}}
+@media print{header.top,nav.side,button.t{display:none}.layout{display:block}section.panel{break-inside:avoid}}
+"""
+
+# Static script, no run data in it. Reads what the CSS applies, so the label cannot disagree with the page.
+THEME_JS = """
+(function(){var r=document.documentElement,b=document.getElementById('theme');if(!b)return;
+var t=null;try{t=localStorage.getItem('pp-theme')}catch(e){}
+function cur(){return getComputedStyle(r).colorScheme.indexOf('dark')>-1?'dark':'light'}
+function paint(){var d=cur()==='dark';b.textContent=d?'\\u2600 Light':'\\u263E Dark';
+b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
+if(t==='light'||t==='dark')r.dataset.theme=t;
+b.onclick=function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pp-theme',n)}catch(e){}paint()};
+paint()})();
 """
 
 
@@ -28,58 +80,132 @@ def _e(value) -> str:
     return html.escape(str(value))
 
 
+def _slug(verdict) -> str:
+    return re.sub(r"[^0-9A-Za-z]+", "-", str(verdict)).strip("-")
+
+
+def _chip(verdict) -> str:
+    return f'<span class="chip verdict-{_slug(verdict)}">{_e(verdict)}</span>'
+
+
 def _rel(shot: str) -> str:
     return os.path.relpath(shot, "report") if shot.startswith("report/") else shot
 
 
+def _panel(pid: str, title: str, body: str, sub: str = "") -> str:
+    sub_html = f'<p class="sub">{sub}</p>' if sub else ""
+    return f'<section class="panel" id="p-{pid}"><h2>{_e(title)}</h2>{sub_html}{body}</section>'
+
+
+def _safe(pid: str, title: str, build) -> str:
+    try:
+        return build()
+    except Exception as exc:  # one broken panel must not take the page down
+        return _panel(pid, title, f'<div class="err">This panel failed to render: {_e(type(exc).__name__)}: {_e(exc)}</div>')
+
+
+def _page(title: str, nav: str, body: str, single: bool = False) -> str:
+    layout = "layout single" if single else "layout"
+    nav_html = f'<nav class="side" aria-label="Panels">{nav}</nav>' if nav else ""
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(title)}</title>'
+            f'<style>{CSS}</style></head><body>'
+            f'<header class="top"><h1>Parity Pilot</h1><button class="t" id="theme" type="button"></button></header>'
+            f'<div class="{layout}">{nav_html}<main>{body}</main></div><script>{THEME_JS}</script></body></html>')
+
+
+def _summary_panel(data: dict) -> str:
+    run = data.get("run", {})
+    title = run.get("title") or run.get("ticket") or "Parity run"
+    stats = "".join(f'<div class="stat"><b>{_e(count)}</b>{_chip(verdict)}</div>' for verdict, count in data.get("summary", {}).items())
+    platforms = ", ".join(_e(p) for p in data.get("platforms", {})) or "-"
+    kv = (f'<dl class="kv"><dt>Ticket</dt><dd>{_e(run.get("ticket") or "-")}</dd>'
+          f'<dt>Environment</dt><dd>{_e(run.get("environment") or "-")}</dd>'
+          f'<dt>Started</dt><dd>{_e(run.get("started_at") or "-")}</dd>'
+          f'<dt>Platforms</dt><dd>{platforms}</dd></dl>')
+    return _panel("summary", f"Platform parity: {title}", f'<div class="stats">{stats}</div>{kv}')
+
+
+def _step_html(step: dict, run_dir: str) -> str:
+    verdict = step.get("verdict", "?")
+    out = [f'<section class="step verdict-{_slug(verdict)}"><h3>{_e(step["id"])} · {_e(verdict)} · {_e(step["action"])}</h3>'
+           f'<p class="sub">Expected: {_e(step["expected"])}</p><div class="cols">']
+    for platform in results_mod.applicable(step):
+        res = (step.get("results") or {}).get(platform) or {}
+        out.append(f'<div class="col" data-platform="{_e(platform)}"><h4>{_e(platform)} · {_e(res.get("status", "no result"))}</h4>')
+        shot = res.get("shot", "")
+        if shot and os.path.exists(os.path.join(run_dir, shot)):
+            out.append(f'<img src="{_e(_rel(shot))}" alt="{_e(platform)} {_e(step["id"])}">')
+        else:
+            out.append('<div class="none">no screenshot</div>')
+        texts = res.get("observed", {}).get("texts", [])
+        if texts:
+            out.append("<ul>" + "".join(f"<li>{_e(t)}</li>" for t in texts) + "</ul>")
+        out.append("</div>")
+    out.append("</div>")
+    if step.get("diffs"):
+        out.append('<ul class="diffs">')
+        for d in step["diffs"]:
+            cls = "ok" if d.get("allowed") else "bad"
+            note = " (allowed)" if d.get("allowed") else ""
+            out.append(f'<li class="{cls}"><b>{_e(d["aspect"])}</b>{note}: {_e(d["detail"])}</li>')
+        out.append("</ul>")
+    out.append("</section>")
+    return "".join(out)
+
+
+def _compare_panel(data: dict, run_dir: str) -> str:
+    steps = data.get("steps", [])
+    body = "".join(_step_html(s, run_dir) for s in steps) if steps else "<p>No steps were run.</p>"
+    return _panel("compare", "Compare", body, "Same step on every applicable platform, with the screenshot and what was seen.")
+
+
+def _evidence_panel(data: dict, run_dir: str) -> str:
+    videos = [p for p in data.get("platforms", {}) if os.path.exists(os.path.join(run_dir, "report", "video", f"{p}.mp4"))]
+    if not videos:
+        return _panel("evidence", "Evidence", "<p>No recordings. Screenshots are in the Compare panel.</p>")
+    cols = "".join(f'<div class="col"><h4>{_e(p)}</h4><video controls src="video/{_e(p)}.mp4"></video></div>' for p in videos)
+    return _panel("evidence", "Evidence", f'<div class="cols">{cols}</div>', "Screen recordings.")
+
+
+PANELS = (
+    ("summary", "Summary", lambda d, r: _summary_panel(d)),
+    ("compare", "Compare", _compare_panel),
+    ("evidence", "Evidence", _evidence_panel),
+)
+
+
 def render_html(data: dict, run_dir: str) -> str:
     run = data.get("run", {})
-    title = _e(run.get("title") or run.get("ticket") or "Parity run")
-    out = [f"<!doctype html><html><head><meta charset=\"utf-8\"><title>{title}</title><style>{CSS}</style></head><body>",
-           f"<h1>Platform parity: {title}</h1>",
-           f"<div class=\"meta\">Ticket {_e(run.get('ticket') or '-')} · {_e(run.get('environment') or '-')}"
-           f" · {_e(run.get('started_at') or '-')}</div>", "<div class=\"banner\">"]
-    for verdict, count in data.get("summary", {}).items():
-        out.append(f"<div class=\"pill verdict-{verdict.replace('/', '')}\">{_e(verdict)}: {count}</div>")
-    out.append("</div>")
+    title = run.get("title") or run.get("ticket") or "Parity run"
+    nav = "".join(f'<a href="#p-{pid}">{_e(label)}</a>' for pid, label, _ in PANELS)
+    body = "".join(_safe(pid, label, lambda build=build: build(data, run_dir)) for pid, label, build in PANELS)
+    return _page(f"Platform parity: {title}", nav, body)
 
-    videos = [p for p in data.get("platforms", {}) if os.path.exists(os.path.join(run_dir, "report", "video", f"{p}.mp4"))]
-    if videos:
-        out.append("<h2>Recordings</h2><div class=\"cols\">")
-        for p in videos:
-            out.append(f"<div class=\"col\"><h3>{_e(p)}</h3><video controls src=\"video/{_e(p)}.mp4\"></video></div>")
-        out.append("</div>")
 
-    steps = data.get("steps", [])
-    if not steps:
-        out.append("<p>No steps were run.</p>")
-    for step in steps:
-        verdict = step.get("verdict", "?").replace("/", "")
-        out.append(f"<section class=\"step verdict-{_e(verdict)}\"><h2>{_e(step['id'])} · {_e(step.get('verdict', '?'))}"
-                   f" · {_e(step['action'])}</h2><p>Expected: {_e(step['expected'])}</p><div class=\"cols\">")
-        for platform in results_mod.applicable(step):
-            res = (step.get("results") or {}).get(platform) or {}
-            out.append(f"<div class=\"col\" data-platform=\"{_e(platform)}\"><h3>{_e(platform)} · {_e(res.get('status', 'no result'))}</h3>")
-            shot = res.get("shot", "")
-            if shot and os.path.exists(os.path.join(run_dir, shot)):
-                out.append(f"<img src=\"{_e(_rel(shot))}\" alt=\"{_e(platform)} {_e(step['id'])}\">")
-            else:
-                out.append("<div class=\"none\">no screenshot</div>")
-            texts = res.get("observed", {}).get("texts", [])
-            if texts:
-                out.append("<ul>" + "".join(f"<li>{_e(t)}</li>" for t in texts) + "</ul>")
-            out.append("</div>")
-        out.append("</div>")
-        if step.get("diffs"):
-            out.append("<ul class=\"diffs\">")
-            for d in step["diffs"]:
-                cls = "ok" if d.get("allowed") else "bad"
-                note = " (allowed)" if d.get("allowed") else ""
-                out.append(f"<li class=\"{cls}\"><b>{_e(d['aspect'])}</b>{note}: {_e(d['detail'])}</li>")
-            out.append("</ul>")
-        out.append("</section>")
-    out.append("</body></html>")
-    return "\n".join(out)
+def render_runs_home(runs: list) -> str:
+    """runs: [(relative folder, report data)] from report_data.load_runs."""
+    rows = []
+    for rel, data in runs:
+        run = data.get("run", {})
+        link = "/".join(urllib.parse.quote(part) for part in rel.replace(os.sep, "/").split("/")) + "/report/index.html"
+        counts = " ".join(f"{_e(v)} {_e(n)}" for v, n in data.get("summary", {}).items() if n)
+        rows.append(f'<tr><td><a href="{_e(link)}">{_e(run.get("ticket") or rel)}</a></td><td>{_e(run.get("title") or "-")}</td>'
+                    f'<td>{_e(run.get("started_at") or "-")}</td><td>{_e(", ".join(data.get("platforms", {})) or "-")}</td>'
+                    f'<td>{counts or "-"}</td></tr>')
+    table = ("<table><thead><tr><th>Ticket</th><th>Title</th><th>Started</th><th>Platforms</th><th>Result</th></tr></thead>"
+             f'<tbody>{"".join(rows)}</tbody></table>') if rows else "<p>No runs yet.</p>"
+    body = _panel("runs", "All runs", table, "One row per run, newest first. Rebuilt after every run.")
+    return _page("Parity Pilot runs", "", body, single=True)
+
+
+def write_runs_home(runs_root: str) -> str:
+    os.makedirs(runs_root, exist_ok=True)
+    path = os.path.join(runs_root, "index.html")
+    page = render_runs_home(report_data.load_runs(runs_root))
+    with open(path, "w") as f:
+        f.write(page)
+    return path
 
 
 def make_zip(run_dir: str) -> str:
@@ -90,7 +216,7 @@ def make_zip(run_dir: str) -> str:
     key = re.sub(r"[^0-9A-Za-z_-]+", "", run.get("ticket") or "") or "run"
     path = os.path.join(run_dir, f"{key}-{stamp}.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for name in ("results.json", "report.md"):
+        for name in ("results.json", report_data.FILE_NAME, "report.md"):
             if os.path.exists(os.path.join(run_dir, name)):
                 z.write(os.path.join(run_dir, name), name)
         for folder, _, files in os.walk(os.path.join(run_dir, "report")):

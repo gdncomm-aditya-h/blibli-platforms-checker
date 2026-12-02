@@ -13,7 +13,7 @@ One ticket in, a platform-parity verdict out, with evidence. Helper scripts live
 - Every step on every platform needs a screenshot.
 - Never write MATCH for a step you did not observe on every applicable platform.
 - Same environment and same account on all platforms.
-- `report.md` is always produced. Everything else is optional.
+- `report/index.html` is the report and is always produced. A run without it is not finished. `report.md`, the Jira comment and the zip are built from the same data. Everything else is optional.
 
 ## 1. Intake
 
@@ -27,7 +27,7 @@ Input is a Jira key (read it with the Atlassian MCP `getJiraIssue`), pasted test
 
 `applies_to` lists the platforms a step makes sense on (a push-permission prompt is not on web). Show the steps and ask the QA to confirm once, unless they said to skip.
 
-Then ask which extras they want: HTML report (default yes), PowerPoint (default no), Jira comment (default no).
+Then ask which extras they want: PowerPoint (default no), Jira comment (default no). The HTML report is not optional.
 
 ## 2. Preflight and prepare
 
@@ -75,7 +75,7 @@ Do not write `verdict` or `summary`; the script computes them.
 
 ## 6. Report
 
-Run `run.py report <run folder>` (add `--no-html` if the QA did not want HTML). It writes `report.md`, `report/index.html` and a `.zip`. Open `report/index.html` for the QA and tell them the verdict counts and the steps that differ.
+Run `run.py report <run folder> --runs-root parity-runs`. It writes `report-data.json`, `report/index.html` (mandatory), `report.md`, a `.zip`, and rebuilds `parity-runs/index.html`, the list of all runs. If it prints an error the run is not finished: fix the cause and run it again. Open `report/index.html` for the QA and tell them the verdict counts and the steps that differ.
 
 ## 7. Publish to Jira (only if the QA chose it)
 
