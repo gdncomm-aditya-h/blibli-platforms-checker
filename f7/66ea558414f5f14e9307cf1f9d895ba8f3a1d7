@@ -1,0 +1,23 @@
+README.md
+  s_bbe96638063e0e::t_8e64f768f83515 72
+SKILL.md
+  s_bbe96638063e0e::t_869b4f21fa9418 57
+docs/superpowers/specs/2026-12-04-env-language-mock-sections-design.md
+  s_bbe96638063e0e::t_8a1aedd2e6f000 149-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "f766ea558414f5f14e9307cf1f9d895ba8f3a1d7",
+  "prompts": {},
+  "sessions": {
+    "s_bbe96638063e0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d284177-860c-4e55-892f-dbb07ec74904",
+        "model": "unknown"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
