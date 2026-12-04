@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, environments, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
+from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, environments, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner, sections
 
 
 def _finalize(args) -> int:
@@ -155,6 +155,11 @@ def _env(args) -> int:
     return 0
 
 
+def _match_sections(args) -> int:
+    print(json.dumps(sections.match_sections(json.loads(args.confirmed), json.loads(args.found)), indent=2))
+    return 0
+
+
 def _preflight(args) -> int:
     cfg = config.load_config(args.config)
     if args.env:
@@ -256,6 +261,11 @@ def main(argv: list[str]) -> int:
     p.add_argument("out")
     _add_config(p)
     p.set_defaults(func=_record)
+
+    p = sub.add_parser("match-sections", help="match confirmed sections to the headings found on a platform")
+    p.add_argument("confirmed", help='JSON list of {"id", "name"}')
+    p.add_argument("found", help="JSON list of headings in page order")
+    p.set_defaults(func=_match_sections)
 
     p = sub.add_parser("env", help="print the resolved settings for an environment as JSON")
     p.add_argument("name")
