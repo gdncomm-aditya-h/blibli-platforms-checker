@@ -2,10 +2,13 @@ config.example.json
   s_bbe96638063e0e::t_5fc67f30e0af95 4-7,10-13,20-22,27-28
 SKILL.md
   s_bbe96638063e0e::t_cb656cbb3242e0 12,15-17,20-25,32-33,37,54-61,63,65-69,79,85-87,89-97,109,111-113,115-119,123
+  s_bbe96638063e0e::t_537d5c2485f05a 46,51,76,88,104,110,131
+  s_bbe96638063e0e::t_7a17889f09bfd9 62
 tests/test_skill.py
   s_bbe96638063e0e::t_5fc67f30e0af95 54-68
 README.md
   s_bbe96638063e0e::t_518bd5e0df28a4 66-76
+  s_bbe96638063e0e::t_4687e75093f05c 48,58,62,99
 tests/test_config.py
   s_bbe96638063e0e::t_5fc67f30e0af95 27-32
 ---
