@@ -1,0 +1,55 @@
+README.md
+  s_69d9c43009242d::t_0ca0224f54744c 76-81
+SKILL.md
+  s_69d9c43009242d::t_edbb78db3936e6 86,90
+defaults/allowed_differences.md
+  s_69d9c43009242d::t_ef4e1efad5786f 10,13
+docs/schema/README.md
+  s_69d9c43009242d::t_6f8ee79a38a5f1 89-94
+docs/superpowers/plans/2026-12-02-parity-pilot-improvement-plan.md
+  s_69d9c43009242d::t_b61ffa25b13c67 336-360
+scripts/adit_parity/analyze.py
+  s_69d9c43009242d::t_8b2b8e067182ca 12,16,26-29,57,95,109,124-125,134,166
+scripts/adit_parity/cli.py
+  s_69d9c43009242d::t_ff926895eafcda 7,54-57,60,84-96,98,180,194,197-202
+scripts/adit_parity/compare.py
+  s_69d9c43009242d::t_8c510a05830ed4 1-102
+scripts/adit_parity/correctness.py
+  s_69d9c43009242d::t_2b1429e5868699 35-42
+scripts/adit_parity/decisions.py
+  s_69d9c43009242d::t_61500c8f63b6a3 1-50
+scripts/adit_parity/render_html.py
+  s_69d9c43009242d::t_5b2e7d3a7d5943 8,14,64-66,140-141,168,185-204,207,282,295-356,371,384,391,394-395,398-405,412-415
+scripts/adit_parity/render_md.py
+  s_69d9c43009242d::t_7b6b625f38cc55 18-20,27-35
+scripts/adit_parity/report_data.py
+  s_69d9c43009242d::t_ce38e4ecbc3c75 34-51,53
+scripts/adit_parity/results.py
+  s_69d9c43009242d::t_7ded134aaff30d 15-24,38-39
+skills/platform-compare/SKILL.md
+  s_69d9c43009242d::t_4af75e3c24aa52 1-43
+tests/test_analyze.py
+  s_69d9c43009242d::t_8e7d13d3633cc5 94,116,136
+tests/test_compare.py
+  s_69d9c43009242d::t_b6e1add518cc16 1-338
+tests/test_render_md.py
+  s_69d9c43009242d::t_979bf91a5cf422 34,37-40
+tests/test_skill.py
+  s_69d9c43009242d::t_8e4a6e571d6dae 39-44,46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "547d8d7549dbcca410af93e324cd8eb66235fac7",
+  "prompts": {},
+  "sessions": {
+    "s_69d9c43009242d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab70b7e3-1ba5-405c-b31f-b9a72a7dc28b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+SKILL.md
+  s_69d9c43009242d::t_77ed08d4f9bea0 84-87
+docs/schema/README.md
+  s_69d9c43009242d::t_46fcbae9a39f02 81-88
+scripts/adit_parity/analyze.py
+  s_69d9c43009242d::t_8b3619a1df3b30 134-136
+scripts/adit_parity/cli.py
+  s_69d9c43009242d::t_cd0fe64d82f5fa 7,88-102,180-188
+scripts/adit_parity/correctness.py
+  s_69d9c43009242d::t_e17d48989a53cd 1-106
+scripts/adit_parity/platform_picker.py
+  s_69d9c43009242d::t_f51b55de9cd5a2 1-36
+scripts/adit_parity/render_html.py
+  s_69d9c43009242d::t_4252900e6eeef9 58-62,206-277,289,291
+scripts/adit_parity/sources.py
+  s_69d9c43009242d::t_7d928f040fdd0b 1-109
+skills/platform-correctness/SKILL.md
+  s_69d9c43009242d::t_45f66b8a3eeadb 1-47
+tests/test_correctness.py
+  s_69d9c43009242d::t_3bd3277e952950 1-288
+tests/test_skill.py
+  s_69d9c43009242d::t_71848dd2ea39e1 39-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "0fc17132b56053f8ca24740f577ba4d1eab1b588",
+  "prompts": {},
+  "sessions": {
+    "s_69d9c43009242d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab70b7e3-1ba5-405c-b31f-b9a72a7dc28b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}

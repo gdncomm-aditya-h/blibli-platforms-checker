@@ -1,0 +1,26 @@
+docs/superpowers/specs/2026-12-01-ui-and-mapping-parity-design.md
+  s_0132813f33b628::t_144905f8391f09 571-573
+  s_0132813f33b628::t_d16bcd40a0aecd 378-381
+  s_0132813f33b628::t_8ace30d4f51959 610-612
+  s_0132813f33b628::t_d4f9607718b30d 1-220,222-225,227-359,362,364-377,382-390,409-570,574-609,613-630
+  s_0132813f33b628::t_c9babe1b9d829c 221
+  s_0132813f33b628::t_eed0fc73144d3e 226
+  s_0132813f33b628::t_ee929b88253b94 360-361,363
+  s_0132813f33b628::t_e10da1cec2ed1b 391-408
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "e027439fb7308566acdfc60cc19d786cf34dca5a",
+  "prompts": {},
+  "sessions": {
+    "s_0132813f33b628": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d94c71c5-c9cf-4f26-934f-6c580a65d57f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Prawira Jalu <prawira.nindita@gdn-commerce.com>"
+    }
+  }
+}
