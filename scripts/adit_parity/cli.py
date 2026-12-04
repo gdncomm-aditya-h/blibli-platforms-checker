@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, environments, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner, sections
+from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, environments, evidence, ios, mock, mocks, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner, sections
 
 
 def _finalize(args) -> int:
@@ -155,6 +155,12 @@ def _env(args) -> int:
     return 0
 
 
+def _mock_prepare(args) -> int:
+    cfg = _load_optional(args.config)
+    print(json.dumps(mocks.prepare(args.name, args.env, args.dest, cfg.get("environments")), indent=2))
+    return 0
+
+
 def _match_sections(args) -> int:
     print(json.dumps(sections.match_sections(json.loads(args.confirmed), json.loads(args.found)), indent=2))
     return 0
@@ -262,6 +268,13 @@ def main(argv: list[str]) -> int:
     _add_config(p)
     p.set_defaults(func=_record)
 
+    p = sub.add_parser("mock-prepare", help="copy a mock body for T-raffic and print the rule settings")
+    p.add_argument("name")
+    p.add_argument("--env", required=True)
+    p.add_argument("--dest")
+    _add_config(p)
+    p.set_defaults(func=_mock_prepare)
+
     p = sub.add_parser("match-sections", help="match confirmed sections to the headings found on a platform")
     p.add_argument("confirmed", help='JSON list of {"id", "name"}')
     p.add_argument("found", help="JSON list of headings in page order")
@@ -289,7 +302,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (environments.UnknownEnvironment, devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
+    except (environments.UnknownEnvironment, mocks.MockError, devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
             results.ResultsError, runner.CommandError, evidence.EvidenceError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"error: {exc}")
         return 2

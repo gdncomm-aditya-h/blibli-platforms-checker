@@ -1,0 +1,10 @@
+{
+  "pdp-recommendations": {
+    "body": "pdp-recommendations.json",
+    "method": "POST",
+    "path": "/backend/brs-api/recommendations",
+    "status": 200,
+    "placement": "recs_product_page_campaign",
+    "source": "Anonymous production recommendation call for a real product, first 10 of 24 items, 2026-12-04"
+  }
+}
