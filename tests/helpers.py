@@ -61,3 +61,32 @@ def mk_sectioned_step(applies, per_platform_sections, step_sections, diffs=(), s
                         "notes": "", "sections": secs} for p, secs in per_platform_sections.items()},
         "diffs": list(diffs),
     }
+
+
+def sectioned_results():
+    from adit_parity import results
+
+    both = ["ios", "android"]
+
+    def sec(sid, heading, vc=True, **extra):
+        s = mk_section(sid, value_compared=vc, shot=f"report/shots/S1-{sid}-x.png")
+        s["heading"] = heading
+        s.update(extra)
+        return s
+
+    ios = [sec("vouchers", "Vouchers"),
+           sec("recommendations", "Recs", False, notes="no mock", pages_loaded=3,
+               observed={"texts": ["<script>x</script>", "a|b"], "elements": [], "values": {}},
+               page_shots=["report/shots/S1-recommendations-p2-ios.png"])]
+    android = [sec("vouchers", "Voucher"), sec("recommendations", "Recs", False, pages_loaded=3)]
+    step = mk_sectioned_step(both, {"ios": ios, "android": android}, ["vouchers", "recommendations"])
+    step["sections"][1]["name"] = "Recommendations"
+    step["diffs"] = [{"aspect": "wording", "section": "vouchers", "detail": "Voucher vs Vouchers", "allowed": False}]
+    data = {
+        "run": {"ticket": "IOS-2", "title": "PDP", "environment": "preprod", "language": "id",
+                "started_at": "2026-12-04T10:00:00", "warnings": ["Language not confirmed on web"]},
+        "platforms": {"ios": {"device": "a", "build_version": "15.1.0", "build_number": "151006"},
+                      "android": {"device": "b", "build_version": "15.1.0", "build_number": "151010"}},
+        "steps": [step],
+    }
+    return results.finalize(data)

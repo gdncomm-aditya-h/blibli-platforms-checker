@@ -36,5 +36,14 @@ class RenderJiraTests(unittest.TestCase):
         self.assertEqual(cli.main(["jira", run_dir]), 0)
 
 
+class RenderJiraSectionTests(unittest.TestCase):
+    def test_lists_not_value_compared(self):
+        text = render_jira.render_jira(helpers.sectioned_results())
+        self.assertIn("Not value-compared: S1 Recommendations", text)
+
+    def test_old_sample_has_no_line(self):
+        self.assertNotIn("Not value-compared", render_jira.render_jira(helpers.sample_results()))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,7 @@ import re
 import urllib.parse
 import zipfile
 
-from . import analyze, correctness, decisions, evidence, report_data
+from . import analyze, correctness, decisions, evidence, render_md, report_data
 from . import results as results_mod
 
 CSS = """
@@ -51,6 +51,7 @@ section.panel>h2{margin:0 0 4px;font-size:17px}
 .step.verdict-MATCH{border-left-color:var(--ok);background:var(--card)}.step.verdict-DIFF{border-left-color:var(--bad);background:var(--card)}
 .step.verdict-MISSING{border-left-color:var(--warn);background:var(--card)}.step.verdict-BLOCKED{border-left-color:var(--info);background:var(--card)}
 .step h3{margin:0 0 4px;font-size:15px}
+.badge{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:2px 8px;font-size:12px;margin-left:8px}
 .cols{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:200px}.col h4{margin:8px 0}
 .col img,.col video{max-width:100%;border:1px solid var(--line);border-radius:6px}
 .none{padding:40px 8px;text-align:center;background:var(--bg);border-radius:6px;color:var(--mute)}
@@ -139,13 +140,52 @@ def _summary_panel(data: dict) -> str:
           f'<dt>Started</dt><dd>{_e(run.get("started_at") or "-")}</dd>'
           f'<dt>Platforms</dt><dd>{platforms}</dd><dt>Mock</dt><dd>{mock_html}</dd>'
           f'<dt>Open differences</dt><dd>{len(report_data.open_differences(data))}</dd></dl>')
+    extras = render_md.header_extras(data)
+    more = "".join(f"<dt>{label}</dt><dd>{_e(value)}</dd>" for label, value in
+                   (("Language", extras["language"]), ("Builds", extras["builds"])) if value)
+    kv = kv.replace("</dl>", more + "</dl>")
+    if extras["warnings"]:
+        kv += '<ul class="diffs">' + "".join(f'<li class="bad">{_e(w)}</li>' for w in extras["warnings"]) + "</ul>"
     return _panel("summary", f"Platform parity: {title}", f'<div class="stats">{stats}</div>{kv}')
+
+
+def _section_html(step: dict, run_dir: str) -> list:
+    out = []
+    for section in results_mod.sections_of(step):
+        reason = render_md.section_reason(step, section["id"])
+        badge = f"<span class=\"badge\">not value-compared: {_e(reason)}</span>" if reason else ""
+        out.append(f"<h3>{_e(section.get('name') or section['id'])}</h3>{badge}<div class=\"cols\">")
+        for platform in results_mod.applicable(step):
+            entry = render_md.section_entry(step, platform, section["id"]) or {}
+            out.append(f"<div class=\"col\" data-platform=\"{_e(platform)}\"><h4>{_e(platform)} · {_e(entry.get('status', 'no result'))}</h4>")
+            shots = [s for s in [entry.get("shot", "")] + list(entry.get("page_shots") or [])
+                     if s and os.path.exists(os.path.join(run_dir, s))]
+            out += [f"<img src=\"{_e(_rel(s))}\" alt=\"{_e(platform)} {_e(section['id'])}\">" for s in shots]
+            if not shots:
+                out.append("<div class=\"none\">no screenshot</div>")
+            texts = entry.get("observed", {}).get("texts", [])
+            if texts:
+                out.append("<ul>" + "".join(f"<li>{_e(t)}</li>" for t in texts) + "</ul>")
+            out.append("</div>")
+        out.append("</div>")
+    if step.get("diffs"):
+        out.append("<ul class=\"diffs\">")
+        for d in step["diffs"]:
+            cls = "ok" if d.get("allowed") else "bad"
+            out.append(f"<li class=\"{cls}\"><b>{_e(d['aspect'])}</b>: {_e(d['detail'])}</li>")
+        out.append("</ul>")
+    return out
 
 
 def _step_html(step: dict, run_dir: str) -> str:
     verdict = step.get("verdict", "?")
     out = [f'<section class="step verdict-{_slug(verdict)}"><h3>{_e(step["id"])} · {_e(verdict)} · {_e(step["action"])}</h3>'
-           f'<p class="sub">Expected: {_e(step["expected"])}</p><div class="cols">']
+           f'<p class="sub">Expected: {_e(step["expected"])}</p>']
+    if results_mod.sections_of(step):
+        out += _section_html(step, run_dir)
+        out.append("</section>")
+        return "".join(out)
+    out.append('<div class="cols">')
     for platform in results_mod.applicable(step):
         res = (step.get("results") or {}).get(platform) or {}
         out.append(f'<div class="col" data-platform="{_e(platform)}"><h4>{_e(platform)} · {_e(res.get("status", "no result"))}</h4>')

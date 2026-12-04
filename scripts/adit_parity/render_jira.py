@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from . import results as results_mod
 from .render_md import esc
 
 
@@ -20,6 +21,9 @@ def render_jira(data: dict) -> str:
         out.append("All steps match across platforms.")
     out += ["", "| Verdict | Count |", "|---|---|"]
     out += [f"| {verdict} | {count} |" for verdict, count in summary.items()]
+    skipped = results_mod.not_value_compared(data)
+    if skipped:
+        out += ["", "Not value-compared: " + "; ".join(f"{esc(i)} {esc(n)}" for i, n in skipped)]
     for step in needs_attention:
         out += ["", f"**{esc(step['id'])} · {step.get('verdict')}** · {esc(step['action'])}"]
         for diff in step.get("diffs", []):

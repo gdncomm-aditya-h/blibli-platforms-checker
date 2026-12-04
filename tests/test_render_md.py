@@ -46,5 +46,29 @@ class RenderMdTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(run_dir, "report.md")))
 
 
+class RenderMdSectionTests(unittest.TestCase):
+    def setUp(self):
+        self.md = render_md.render_md(helpers.sectioned_results())
+
+    def test_header_has_language_builds_warnings(self):
+        self.assertIn("Language: id", self.md)
+        self.assertIn("Builds: ios 15.1.0 (151006), android 15.1.0 (151010)", self.md)
+        self.assertIn("Language not confirmed on web", self.md)
+
+    def test_section_headings_and_not_value_compared(self):
+        self.assertIn("### Vouchers", self.md)
+        self.assertIn("### Recommendations", self.md)
+        self.assertIn("Not value-compared: no mock", self.md)
+
+    def test_page_shots_listed_and_pipe_escaped(self):
+        self.assertIn("S1-recommendations-p2-ios.png", self.md)
+        self.assertIn("a\\|b", self.md)
+
+    def test_old_sample_has_no_new_lines(self):
+        old = render_md.render_md(helpers.sample_results())
+        self.assertNotIn("Language:", old)
+        self.assertNotIn("Builds:", old)
+
+
 if __name__ == "__main__":
     unittest.main()

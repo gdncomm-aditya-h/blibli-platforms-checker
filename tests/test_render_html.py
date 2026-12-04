@@ -70,5 +70,21 @@ class RenderHtmlTests(unittest.TestCase):
         self.assertTrue([f for f in os.listdir(self.run_dir) if f.endswith(".zip")])
 
 
+class RenderHtmlSectionTests(unittest.TestCase):
+    def setUp(self):
+        self.html = render_html.render_html(helpers.sectioned_results(), "/nonexistent")
+
+    def test_header_and_sections(self):
+        self.assertIn("<dt>Language</dt><dd>id</dd>", self.html)
+        self.assertIn("<dt>Builds</dt><dd>ios 15.1.0 (151006), android 15.1.0 (151010)</dd>", self.html)
+        self.assertIn("Language not confirmed on web", self.html)
+        self.assertIn("<h3>Vouchers</h3>", self.html)
+        self.assertIn("not value-compared", self.html)
+
+    def test_script_in_heading_escaped(self):
+        self.assertNotIn("<script>x</script>", self.html)
+        self.assertIn("&lt;script&gt;x&lt;/script&gt;", self.html)
+
+
 if __name__ == "__main__":
     unittest.main()
