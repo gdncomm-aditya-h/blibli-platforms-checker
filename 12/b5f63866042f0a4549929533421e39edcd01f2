@@ -9,6 +9,7 @@ mocks/mocks.json
   s_bbe96638063e0e::t_02f25c0b4a1faf 1-10
 scripts/adit_parity/cli.py
   s_bbe96638063e0e::t_140d667ce7a5a6 158-163,271-277,305
+  s_bbe96638063e0e::t_8430a28fae99c9 7
 ---
 {
   "schema_version": "authorship/3.0.0",
