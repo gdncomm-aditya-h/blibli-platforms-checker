@@ -1,0 +1,23 @@
+tests/test_results.py
+  s_bbe96638063e0e::t_a2fecc08267c04 51-114
+tests/helpers.py
+  s_bbe96638063e0e::t_a2fecc08267c04 43-63
+scripts/adit_parity/results.py
+  s_bbe96638063e0e::t_260e4c6e599fda 11-17,32-69,80-91,101-111,115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "b4312bfe6298be016f1258bc5b1ddddd5f0b6cb6",
+  "prompts": {},
+  "sessions": {
+    "s_bbe96638063e0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d284177-860c-4e55-892f-dbb07ec74904",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}

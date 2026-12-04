@@ -1,0 +1,27 @@
+config.example.json
+  s_bbe96638063e0e::t_5fc67f30e0af95 4-7,10-13,20-22,27-28
+SKILL.md
+  s_bbe96638063e0e::t_cb656cbb3242e0 12,15-17,20-25,32-33,37,54-61,63,65-69,79,85-87,89-97,109,111-113,115-119,123
+tests/test_skill.py
+  s_bbe96638063e0e::t_5fc67f30e0af95 54-68
+README.md
+  s_bbe96638063e0e::t_518bd5e0df28a4 66-76
+tests/test_config.py
+  s_bbe96638063e0e::t_5fc67f30e0af95 27-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "8878b31653ccbf54a4f3052b244f0580cbc3094a",
+  "prompts": {},
+  "sessions": {
+    "s_bbe96638063e0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d284177-860c-4e55-892f-dbb07ec74904",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}

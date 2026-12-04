@@ -1,0 +1,33 @@
+tests/helpers.py
+  s_bbe96638063e0e::t_06804ad2241b40 78-79
+  s_bbe96638063e0e::t_2e22b490ee702d 64-77,80-83,85-92
+tests/test_render_jira.py
+  s_bbe96638063e0e::t_2e22b490ee702d 39-47
+tests/test_render_html.py
+  s_bbe96638063e0e::t_2e22b490ee702d 73-77,80-84,87-88
+scripts/adit_parity/render_html.py
+  s_bbe96638063e0e::t_43c92404a7dc14 152-179,256
+scripts/adit_parity/render_jira.py
+  s_bbe96638063e0e::t_43c92404a7dc14 3,24-26
+tests/test_render_md.py
+  s_bbe96638063e0e::t_2e22b490ee702d 49-61,62-64,66-72
+  s_bbe96638063e0e::t_06804ad2241b40 65
+scripts/adit_parity/render_md.py
+  s_bbe96638063e0e::t_43c92404a7dc14 12-61,65,68-73,97-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "ded0e0d00e2ebcc04b0be61fec432f1963a86e72",
+  "prompts": {},
+  "sessions": {
+    "s_bbe96638063e0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d284177-860c-4e55-892f-dbb07ec74904",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
