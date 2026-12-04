@@ -1,0 +1,29 @@
+{
+  "mobile": {
+    "ios": {"taps": 3, "passphrase": "iosAngeles"},
+    "android": {"taps": 10, "passphrase": "seahawks"}
+  },
+  "environments": {
+    "production": {
+      "web_url": "https://blibli.com/",
+      "traffic_hosts": ["www.blibli.com"],
+      "requires_confirmation": true,
+      "ios": {"label": "PROD"},
+      "android": {"label": "Production"}
+    },
+    "preprod": {
+      "web_url": "https://wwwpreprod.gdn-app.com/",
+      "traffic_hosts": ["wwwpreprod.gdn-app.com", "bwa-preprod-gcp.gdn-app.com"],
+      "requires_confirmation": false,
+      "ios": {"label": "PRE PROD"},
+      "android": {"label": "Pre-Prod"}
+    },
+    "uatb": {
+      "web_url": "https://wwwuatb.gdn-app.com/",
+      "traffic_hosts": ["wwwuatb.gdn-app.com"],
+      "requires_confirmation": false,
+      "ios": {"label": "UAT B"},
+      "android": {"label": "QA"}
+    }
+  }
+}

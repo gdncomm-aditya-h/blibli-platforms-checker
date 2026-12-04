@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
+from . import analyze, android, artifacts, compare, config, correctness, decisions, devices, environments, evidence, ios, mock, platform_picker, preflight, recording, render_html, render_jira, render_md, report_data, results, runner
 
 
 def _finalize(args) -> int:
@@ -145,8 +145,21 @@ def _jira(args) -> int:
     return 0
 
 
+def _load_optional(path: str) -> dict:
+    return config.load_config(path) if os.path.exists(path) else {}
+
+
+def _env(args) -> int:
+    cfg = _load_optional(args.config)
+    print(json.dumps(environments.resolve(args.name, cfg.get("environments")), indent=2))
+    return 0
+
+
 def _preflight(args) -> int:
-    report = preflight.run_preflight(config.load_config(args.config), {"ios": args.ios, "android": args.android})
+    cfg = config.load_config(args.config)
+    if args.env:
+        cfg = environments.apply_to_config(cfg, args.env)
+    report = preflight.run_preflight(cfg, {"ios": args.ios, "android": args.android})
     print(preflight.format_table(report))
     if args.run_dir:
         os.makedirs(args.run_dir, exist_ok=True)
@@ -244,8 +257,14 @@ def main(argv: list[str]) -> int:
     _add_config(p)
     p.set_defaults(func=_record)
 
+    p = sub.add_parser("env", help="print the resolved settings for an environment as JSON")
+    p.add_argument("name")
+    _add_config(p)
+    p.set_defaults(func=_env)
+
     p = sub.add_parser("preflight", help="check artifacts, devices and the web URL")
     p.add_argument("--run-dir", help="also save the result as <run-dir>/preflight.json, so the report can show the mock status")
+    p.add_argument("--env")
     p.add_argument("--ios")
     p.add_argument("--android")
     _add_config(p)
@@ -260,7 +279,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
+    except (environments.UnknownEnvironment, devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
             runner.CommandError, evidence.EvidenceError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"error: {exc}")
         return 2
