@@ -1,0 +1,28 @@
+tests/test_mocks.py
+  s_bbe96638063e0e::t_02f25c0b4a1faf 1-61
+mocks/pdp-recommendations.json
+  s_bbe96638063e0e::t_02f25c0b4a1faf 1
+scripts/adit_parity/mocks.py
+  s_bbe96638063e0e::t_9251b196162530 37
+  s_bbe96638063e0e::t_140d667ce7a5a6 1-36,38-40
+mocks/mocks.json
+  s_bbe96638063e0e::t_02f25c0b4a1faf 1-10
+scripts/adit_parity/cli.py
+  s_bbe96638063e0e::t_140d667ce7a5a6 7,83-88,151-157,184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "bd74ec493dbffd72ffd3aa74fb8cc59cdc0f9bb2",
+  "prompts": {},
+  "sessions": {
+    "s_bbe96638063e0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d284177-860c-4e55-892f-dbb07ec74904",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
