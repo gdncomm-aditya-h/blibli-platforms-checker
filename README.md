@@ -45,7 +45,7 @@ ln -s ~/.claude/skills/adit-qa-feature-parity/skills/platform-compare ~/.claude/
 
 Needs Python 3 (standard library only), Xcode command line tools (`xcrun simctl`), `adb`, and Claude Code with an iOS simulator tool, the Atlassian MCP (for Jira) and the chrome-devtools tools (for web). The Figma MCP is used when a ticket has a Figma node.
 
-Edit `config.json`: the app ids, where to find `.ipa`/`.app`/`.apk` files, the project paths and build commands, the web URL, the simulator and device names, an optional `mock` check per platform (see [docs/mock-adapter.md](docs/mock-adapter.md)) and optional `tolerances`. Never put passwords in it; the loader refuses them.
+Edit `config.json`: the app ids, where to find `.ipa`/`.app`/`.apk` files, the project paths and build commands, the viewport and mobile user agent for web (mweb), the language (`id`, Bahasa Indonesia), the simulator and device names (the web URL comes from the environment you pick), an optional `mock` check per platform (see [docs/mock-adapter.md](docs/mock-adapter.md)) and optional `tolerances`. Never put passwords in it; the loader refuses them.
 
 ## Use
 
@@ -55,12 +55,24 @@ In Claude Code, in the folder that holds `config.json`:
 /adit-qa-feature-parity PROJ-123
 ```
 
+0. Claude first asks which environment to use: `production`, `preprod` or `uatb`. It switches iOS, Android and web to it, so you do not switch platform by platform. Production asks for one confirmation. Environment names, menu labels and tap counts live in `defaults/environments.json`; override any value under `environments` in `config.json`. Every platform runs in Bahasa Indonesia, and web runs as mweb (375x812, mobile user agent).
 1. Confirm the steps Claude extracted from the ticket, and pick the extras you want (PowerPoint, Jira comment). The HTML report is not optional.
 2. Preflight checks the artifacts, devices, web URL and mock. Artifact priority: an existing `.ipa`/`.app`/`.apk`, else a build from the project path, else it asks you.
 3. Sign in on each platform with the same test account, then tell Claude. It never types passwords.
-4. Claude runs the steps on each platform, saves screenshots and optional videos, and stores the captured evidence.
+4. Claude runs the steps on each platform and stores the captured evidence. Each page is split into sections (Claude proposes them, you confirm); there is one screenshot per section per platform, never a full-page capture. Scrolling and pagination stop at 5 loads.
 5. For a check against Figma and the API spec, use `/adit-platform-correctness`, then `/adit-platform-compare`.
 6. Open `report/index.html`. Decide on each difference in the Notes and decisions panel and export `decisions.json` into `parity-runs/`. Optionally post the summary to Jira (you confirm the text first).
+
+## T-raffic (optional, recommended)
+
+Infinite-scroll sections such as the product page recommendations show different items on every platform. With T-raffic running, Claude serves one fixed response (`mocks/pdp-recommendations.json`, 10 products from an anonymous production call) to all platforms, so the items and prices can be compared. Without T-raffic the run still works; those sections are marked "not value-compared" in the report.
+
+Setup per platform when you use it (all platforms must be on the same environment):
+
+- Mac: T-raffic system proxy on, its CA in the System keychain. Add the hosts printed by `run.py mock-prepare` to T-raffic's SSL Proxying list.
+- iOS simulator: uses the Mac proxy. Install the CA: `xcrun simctl keychain <udid> add-root-cert <ca.pem>`.
+- Android emulator: boot it with `-http-proxy http://127.0.0.1:8899`, then install the CA as a user certificate in Settings (needs a screen lock).
+- Web: the chrome-devtools browser must go through the proxy and trust the CA. If it does not, mocks do not apply on web and the recommendation section is not value-compared.
 
 ## Output
 
@@ -84,7 +96,7 @@ See [examples/sample-run](examples/sample-run) for a synthetic example (placehol
 
 ## Commands
 
-`python3 scripts/run.py` has: `pick-platforms`, `preflight`, `prepare`, `markers`, `shot`, `record`, `android-dump`, `android-tap`, `ingest`, `analyze`, `correctness`, `compare`, `finalize`, `report`, `runs-index`, `jira`. Run any with `--help`.
+`python3 scripts/run.py` has: `pick-platforms`, `env`, `preflight`, `prepare`, `version`, `mock-prepare`, `match-sections`, `markers`, `shot`, `record`, `android-dump`, `android-tap`, `ingest`, `analyze`, `correctness`, `compare`, `finalize`, `report`, `runs-index`, `jira`. Run any with `--help`.
 
 ## Docs
 

@@ -51,6 +51,21 @@ class SkillTests(unittest.TestCase):
         for doc in re.findall(r"`(docs/[\w./-]+)`", text):
             self.assertTrue(os.path.exists(os.path.join(helpers.ROOT, doc)), doc)
 
+    def test_documents_new_flow(self):
+        text = read(SKILL)
+        for phrase in ("run.py env", "run.py match-sections", "run.py mock-prepare", "run.py version", "3 taps",
+                       "10 taps", "mobile user agent", "pages_loaded", "not value-compared"):
+            self.assertIn(phrase, text, phrase)
+
+    def test_passphrases_only_in_defaults(self):
+        for name in ("SKILL.md", "README.md", "config.example.json"):
+            text = read(os.path.join(helpers.ROOT, name))
+            for secret in ("iosAngeles", "seahawks"):
+                self.assertNotIn(secret, text, f"{secret} in {name}")
+        env = read(os.path.join(helpers.ROOT, "defaults", "environments.json"))
+        self.assertIn("iosAngeles", env)
+        self.assertIn("seahawks", env)
+
     def test_defaults_file_lists_platform_conventions(self):
         text = read(DEFAULTS).lower()
         for item in ("back button", "picker", "status bar", "keyboard", "permission prompt"):

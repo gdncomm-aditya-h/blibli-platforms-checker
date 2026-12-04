@@ -24,6 +24,12 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("web", cfg)
         self.assertEqual(cfg["web"]["viewport"], "375x812")
 
+    def test_example_config_mweb_and_language(self):
+        cfg = config.load_config(os.path.join(helpers.ROOT, "config.example.json"))
+        self.assertEqual(cfg["language"], "id")
+        self.assertEqual(cfg["web"]["viewport"], "375x812")
+        self.assertIn("Mobile", cfg["web"]["user_agent"])
+
 
 if __name__ == "__main__":
     unittest.main()
