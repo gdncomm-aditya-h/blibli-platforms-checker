@@ -280,6 +280,6 @@ def main(argv: list[str]) -> int:
     try:
         return args.func(args)
     except (environments.UnknownEnvironment, devices.DeviceError, config.ConfigError, artifacts.ArtifactError, recording.RecordingError,
-            runner.CommandError, evidence.EvidenceError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
+            results.ResultsError, runner.CommandError, evidence.EvidenceError, report_data.ReportDataError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"error: {exc}")
         return 2

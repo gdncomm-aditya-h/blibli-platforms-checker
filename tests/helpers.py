@@ -40,3 +40,24 @@ def sample_results():
         ],
     }
     return results.finalize(data)
+
+
+def mk_section(sid, status="done", shot=None, value_compared=True, pages_loaded=None):
+    sec = {"id": sid, "heading": sid, "status": status, "notes": "",
+           "observed": {"texts": [], "elements": [], "values": {}}, "value_compared": value_compared}
+    if shot is None and status == "done":
+        shot = f"report/shots/S1-{sid}-x.png"
+    sec["shot"] = shot or ""
+    if pages_loaded is not None:
+        sec["pages_loaded"] = pages_loaded
+    return sec
+
+
+def mk_sectioned_step(applies, per_platform_sections, step_sections, diffs=(), step_id="S1"):
+    return {
+        "id": step_id, "action": "do it", "expected": "it works", "applies_to": list(applies),
+        "sections": [{"id": s, "name": s.title()} for s in step_sections],
+        "results": {p: {"status": "done", "observed": {"texts": [], "elements": [], "values": {}},
+                        "notes": "", "sections": secs} for p, secs in per_platform_sections.items()},
+        "diffs": list(diffs),
+    }
