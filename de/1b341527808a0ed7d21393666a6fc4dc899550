@@ -6,6 +6,7 @@ tests/test_environments.py
   s_bbe96638063e0e::t_14895c02b2a545 1-74
 scripts/adit_parity/cli.py
   s_bbe96638063e0e::t_44deb4802aa08d 148-157,159-162,260-264,267,282
+  s_bbe96638063e0e::t_7747bfb99c1be3 7
 ---
 {
   "schema_version": "authorship/3.0.0",
