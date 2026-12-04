@@ -146,3 +146,9 @@ Designer's calls (Adit has not confirmed): retry-once-then-stop on a failed logo
 
 - Unit tests: environment resolution with and without a config override, the 5-load limit in `finalize`, section matching by heading and by position, section-aware verdicts, the new `results.json` fields, the renderers, and the existing secrets check still rejecting password and token keys in `config.json`.
 - Manual check on a simulator, an emulator and web: the environment switch lands on preprod on all three; the PDP recommendation section shows the same items and prices with the mock; and with T-raffic off, the run completes and marks the section not value-compared.
+
+## Verification log (2026-12-04, after the build)
+
+- iOS: choosing `UAT B` in the sheet shows "Please restart the app to continue". After terminate and launch the app is back at first-run onboarding, so the switch resets onboarding (the login pause still comes after it). Re-reading "Current Environment" after the restart was not done.
+- Web: the chrome-devtools browser with `emulate` (375x812x3, mobile, touch, Pixel 8 user agent) loaded `https://wwwuatb.gdn-app.com/` with `lang="id-ID"`, and T-raffic recorded its flows (client "Google Chrome", mobile client, decrypted). So the mweb browser goes through the proxy and trusts the CA; a mock would apply on web. No Map Local rule was applied in this check.
+- Not done in this pass: Android switch re-run, the full three-platform mock run, the T-raffic-off run, `CP` label, uatb analytics host, populated uatb/production bodies.

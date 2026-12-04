@@ -58,7 +58,7 @@ Order: environment switch, language, login pause.
 
 **Mobile environment switch** (each mobile platform): Account tab, scroll down, About Blibli. Locate the Blibli logo (on Android it is the element described "Blibli logo"; never tap a tab by mistake). Tap the logo the number of times `run.py env` gives: iOS 3 taps opens the environment sheet directly; Android 10 taps opens a passphrase modal, type the passphrase and confirm, then the list appears. Choose the platform's label from `run.py env`. If nothing opens, retry once, take a screenshot, then stop and ask the QA to switch by hand. Do not tap the version text (it turns on a debug log console).
 
-After choosing, the app may restart and show first-run prompts: decline data use and location, the most privacy-preserving options.
+After choosing, iOS shows "Please restart the app to continue": run `xcrun simctl terminate <udid> <bundle id>` then `xcrun simctl launch <udid> <bundle id>`. Android restarts by itself. Either app then shows first-run screens again (onboarding, data-use consent, location): skip or decline, the most privacy-preserving options.
 
 **Confirm the environment**: iOS shows "Current Environment" on the sheet; otherwise read the host the app talks to in T-raffic, or ask the QA what the app shows. Record per platform `environment_confirmed` (true/false) and `environment_confirmed_by` (`app`, `traffic_host`, `qa` or `none`). If none confirms, stop.
 

@@ -116,6 +116,6 @@ See [examples/sample-run](examples/sample-run) for a synthetic example (placehol
 
 ## Status
 
-- Unit tests: `python3 -m unittest discover -s tests` (256 tests).
+- Unit tests: `python3 -m unittest discover -s tests`.
 - Checked live: iOS screenshot and video on a booted simulator.
 - Not yet checked live: the Android helpers, a full three-platform run, mock checks against a real mocker, and posting to Jira. Do a dry run before the demo.
