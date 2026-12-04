@@ -26,11 +26,14 @@ class MatchSectionsTests(unittest.TestCase):
 
     def test_each_heading_used_once(self):
         out = sections.match_sections(conf("Ulasan", "Reviews"), ["Ulasan", "Ulasan"])
-        self.assertEqual(out, {"ulasan": 0, "reviews": 1})
+        self.assertEqual(out, {"ulasan": 0, "reviews": None})
 
-    def test_exact_matches_do_not_shift_fallback(self):
+    def test_no_position_guess_when_some_text_matched(self):
+        # same language: "Rekomendasi" is missing, not the same section as "Ulasan"
+        out = sections.match_sections(conf("Vouchers", "Rekomendasi"), ["Vouchers", "Ulasan"])
+        self.assertEqual(out, {"vouchers": 0, "rekomendasi": None})
         out = sections.match_sections(conf("A", "B", "C"), ["X", "b", "Y"])
-        self.assertEqual(out, {"a": 0, "b": 1, "c": 2})
+        self.assertEqual(out, {"a": None, "b": 1, "c": None})
 
     def test_empty_inputs(self):
         self.assertEqual(sections.match_sections([], []), {})

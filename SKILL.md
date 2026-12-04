@@ -92,7 +92,7 @@ Video (optional but recommended on mobile): before the first step run `run.py re
 
 - No full-page screenshots. Split each page into sections and take one viewport screenshot per section per platform, after scrolling the section heading into view. Subpages (vouchers sheet, full specification, review list) are sections of their own.
 - On the first platform you run, list the headings on the page and propose the sections. Ask the QA to confirm or edit the list (together with the step confirmation) and write it into `flow.json` as `sections: [{id, name}]` (`id` a lowercase ASCII slug).
-- On the other platforms collect the headings in page order and run `run.py match-sections '<confirmed json>' '<found json>'`. It maps each section id to a heading index (text first, position only when the counts agree). A confirmed section with no match is `not_reached` for that platform. A heading with no confirmed section is an `elements` diff.
+- On the other platforms collect the headings in page order and run `run.py match-sections '<confirmed json>' '<found json>'`. It maps each section id to a heading index (text first; position only when no heading matched by text and the counts agree, i.e. the page is in another language). A confirmed section with no match is `not_reached` for that platform. A heading with no confirmed section is an `elements` diff.
 - Screenshot names: `report/shots/<step id>-<section id>-<platform>.png`. For infinite-scroll sections one screenshot per loaded page, extra pages `report/shots/<step id>-<section id>-p<N>-<platform>.png` (N from 2), listed in `page_shots`.
 
 ### Evidence for mapping and UI differences (when the capture tools exist)

@@ -10,7 +10,8 @@ def _norm(text: str) -> str:
 def match_sections(confirmed: list[dict], found: list[str]) -> dict:
     """Map each confirmed section id to an index in `found`, or None.
 
-    Exact normalized heading first; leftovers pair by position only when the counts agree.
+    Exact normalized heading first. Position pairing is only a fallback for a page in another language:
+    it applies when no heading matched by text and the counts agree.
     """
     result: dict = {s["id"]: None for s in confirmed}
     used: set = set()
@@ -23,7 +24,7 @@ def match_sections(confirmed: list[dict], found: list[str]) -> dict:
                 break
     left = [s["id"] for s in confirmed if result[s["id"]] is None]
     free = [i for i in range(len(found)) if i not in used]
-    if left and len(left) == len(free):
+    if not used and left and len(left) == len(free):
         for sid, i in zip(left, free):
             result[sid] = i
     return result
