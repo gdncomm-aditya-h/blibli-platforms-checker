@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from . import devices, runner
 
@@ -41,3 +42,19 @@ def screenshot(udid: str, out_path: str, run=runner.run) -> None:
 
 def record_cmd(udid: str, out_path: str) -> list[str]:
     return ["xcrun", "simctl", "io", udid, "recordVideo", "--force", out_path]
+
+
+def parse_app_version(text: str, bundle_id: str) -> dict:
+    """Read the version of one app from `simctl listapps` output (one `"id" = {` block per app)."""
+    blocks = re.split(r'^    "([^"]+)" = +\{', text, flags=re.M)[1:]
+    for name, body in zip(blocks[::2], blocks[1::2]):
+        if name == bundle_id:
+            version = re.search(r'CFBundleShortVersionString = "?([^";\s]+)', body)
+            number = re.search(r'CFBundleVersion = "?([^";\s]+)', body)
+            if version and number:
+                return {"build_version": version.group(1), "build_number": number.group(1)}
+    raise runner.CommandError(f"no version found for {bundle_id} in simctl listapps output")
+
+
+def app_version(udid: str, bundle_id: str, run=runner.run) -> dict:
+    return parse_app_version(run(["xcrun", "simctl", "listapps", udid]), bundle_id)

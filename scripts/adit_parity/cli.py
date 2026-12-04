@@ -155,6 +155,20 @@ def _env(args) -> int:
     return 0
 
 
+def _version(args) -> int:
+    cfg = config.load_config(args.config)
+    key = "bundle_id" if args.platform == "ios" else "package"
+    app_id = cfg.get(args.platform, {}).get(key)
+    if not app_id:
+        raise config.ConfigError(f"config needs {args.platform}.{key}")
+    if args.platform == "ios":
+        out = ios.app_version(ios.select_simulator(cfg.get("ios", {}).get("simulator")), app_id)
+    else:
+        out = android.app_version(_android_serial(cfg), app_id)
+    print(json.dumps(out, indent=2))
+    return 0
+
+
 def _mock_prepare(args) -> int:
     cfg = _load_optional(args.config)
     print(json.dumps(mocks.prepare(args.name, args.env, args.dest, cfg.get("environments")), indent=2))
@@ -267,6 +281,11 @@ def main(argv: list[str]) -> int:
     p.add_argument("out")
     _add_config(p)
     p.set_defaults(func=_record)
+
+    p = sub.add_parser("version", help="print the installed app's build version and number as JSON")
+    p.add_argument("platform", choices=["ios", "android"])
+    _add_config(p)
+    p.set_defaults(func=_version)
 
     p = sub.add_parser("mock-prepare", help="copy a mock body for T-raffic and print the rule settings")
     p.add_argument("name")

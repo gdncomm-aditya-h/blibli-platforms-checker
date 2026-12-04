@@ -77,3 +77,15 @@ def stop_recording(serial: str, out_path: str, run=runner.run, wait: float = 1.5
     run(stop, check=False)  # nothing to stop if screenrecord already ended
     time.sleep(wait)  # let screenrecord finalize the file
     run(pull)
+
+
+def parse_app_version(text: str) -> dict:
+    version = re.search(r"versionName=(\S+)", text)
+    number = re.search(r"versionCode=(\d+)", text)
+    if not (version and number):
+        raise runner.CommandError("no versionName/versionCode found in dumpsys package output")
+    return {"build_version": version.group(1), "build_number": number.group(1)}
+
+
+def app_version(serial: str, package: str, run=runner.run) -> dict:
+    return parse_app_version(run(["adb", "-s", serial, "shell", "dumpsys", "package", package]))
