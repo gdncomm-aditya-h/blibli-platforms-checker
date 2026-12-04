@@ -15,9 +15,9 @@ Every difference is sorted into **mapping** (a value shows in the wrong place or
 
 ![Parity Pilot architecture](docs/architecture.png)
 
-- **Intake:** Jira ticket via the Atlassian MCP, or pasted steps. `pick-platforms` says which platforms the ticket touches. Sources of truth go into `sources.json`. QA confirms and signs in themselves.
-- **Preflight:** artifacts, devices, web URL, and a mock check per platform. A platform whose mock is off does not start. `markers.json` holds one unique marker value per API field.
-- **Run:** the same steps on iOS (simulator MCP + `simctl`), Android (`adb`) and web (chrome-devtools MCP). Helpers in `scripts/run.py` take screenshots and videos.
+- **Intake:** QA picks one environment first (`production`, `preprod` or `uatb`; `run.py env` resolves it). Jira ticket via the Atlassian MCP, or pasted steps. `pick-platforms` says which platforms the ticket touches. Pages are split into sections that QA confirms. Sources of truth go into `sources.json`. QA confirms and signs in themselves.
+- **Preflight:** artifacts, devices, the web URL of the chosen environment, and a mock check per platform (the T-raffic mock from `run.py mock-prepare` is optional but recommended). A platform whose mock is off does not start. `markers.json` holds one unique marker value per API field.
+- **Run:** every platform is switched to the environment and to Bahasa Indonesia, then the same steps run on iOS (simulator MCP + `simctl`), Android (`adb`) and mweb (chrome-devtools MCP, 375x812, mobile user agent). One screenshot per section per platform; scrolling stops at 5 loads. Helpers in `scripts/run.py` take screenshots and videos.
 - **Evidence:** per step and platform, a UI-structure file and a traffic file (`run.py ingest`). The capture tool is not decided yet; `ingest` accepts a file in the documented shape.
 - **Skill 1, correctness:** `analyze` finds mapping, data and UI differences with numbers. `correctness` judges each region against `sources.json`.
 - **Skill 2, compare:** `compare` turns those results into one outcome per region, and applies `decisions.json`.

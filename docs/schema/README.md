@@ -62,6 +62,8 @@ Legacy step verdicts (`MATCH`, `DIFF`, `MISSING`, `BLOCKED`, `N/A`) are still pr
 ## results.json and report-data.json
 
 - `results.json` has `schema_version` (2 now; a missing value means 1). Version 1 files still load.
+- A step may have `sections: [{id, name}]`. Each platform result then carries `sections: [{id, heading, status (done|not_reached), shot, notes, observed, value_compared (default true), pages_loaded (1 to 5), page_shots}]`. With sections the step needs no step-level `shot`. A section missing on a platform makes the step `MISSING`, a section without a shot makes it `BLOCKED`, and a `values` difference on a section marked `value_compared: false` is ignored by the verdict. `pages_loaded` above 5 is rejected by `finalize`. A `diffs` entry may carry `section`.
+- `run` also records `environment`, `language` (`id`) and `warnings`; each `platforms.<p>` may record `build_version`, `build_number`, `environment_confirmed` and `environment_confirmed_by` (`app`, `traffic_host`, `qa`, `none`).
 - `report-data.json` is built from `results.json` by `run.py report`. The report page, `report.md` and the Jira comment are all built from it, so they cannot disagree.
 
 ## Evidence files and how they are used
