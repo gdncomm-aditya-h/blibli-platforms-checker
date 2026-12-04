@@ -1,0 +1,26 @@
+docs/schema/README.md
+  s_bbe96638063e0e::t_54da474eaeff7c 65-66
+docs/architecture.html
+  s_bbe96638063e0e::t_92dc518a40b2ec 109,111
+  s_bbe96638063e0e::t_54da474eaeff7c 77,118,126,133,138-140
+docs/demo-script.md
+  s_bbe96638063e0e::t_54da474eaeff7c 9,17-18
+README.md
+  s_bbe96638063e0e::t_54da474eaeff7c 18-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "7c2d891aadcc7b44bd92ffc8936d05f31f67170e",
+  "prompts": {},
+  "sessions": {
+    "s_bbe96638063e0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d284177-860c-4e55-892f-dbb07ec74904",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "aditya.h <aditya.h@gdn-commerce.com>"
+    }
+  }
+}
