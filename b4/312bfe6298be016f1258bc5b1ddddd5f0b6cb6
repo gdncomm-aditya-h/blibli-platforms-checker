@@ -4,6 +4,9 @@ tests/helpers.py
   s_bbe96638063e0e::t_a2fecc08267c04 43-63
 scripts/adit_parity/results.py
   s_bbe96638063e0e::t_260e4c6e599fda 11-17,32-69,80-91,101-111,115
+  s_bbe96638063e0e::t_bf8df0177eacea 79,92-93
+scripts/adit_parity/cli.py
+  s_bbe96638063e0e::t_bf8df0177eacea 283
 ---
 {
   "schema_version": "authorship/3.0.0",
